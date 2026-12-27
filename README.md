@@ -1,4 +1,4 @@
-# TRACE-KG
+![TRACE-KG](assets/trace-kg.png)
 
 **Task-Oriented Refinement and Adaptive Contextual Encoding of Medical Knowledge Graphs for Multimodal Cognitive Impairment Classification**
 
@@ -7,8 +7,6 @@ TAN XIN KAI · [English](README.md) · [简体中文](README.zh-CN.md) · [Docum
 [![Reproducibility workflow](https://github.com/TAN-XINKAI/TRACE-KG/actions/workflows/smoke.yml/badge.svg?branch=main)](https://github.com/TAN-XINKAI/TRACE-KG/actions/workflows/smoke.yml)
 ![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-315985)
 ![PyTorch 2.11](https://img.shields.io/badge/PyTorch-2.11-007669)
-
-![TRACE-KG research overview](assets/trace-kg.png)
 
 ## Overview
 
@@ -29,6 +27,7 @@ TRACE-KG studies both questions in three cohorts. It combines clinical history, 
 |---|---|
 | **5.12–5.17%** of local incoming edges retained | The forward cache for relation groups shrank **32.6–36.9%**. The pretrained entity table is counted separately. |
 | **−0.61 to +0.13 pp** accuracy change | Same reader, compact bank versus the full task neighborhood. |
+| **54.36% / 79.87% / 76.76%** of pairs differed | For pairs with identical nonempty trigger sets, [at least one of five groups](docs/ABLATIONS.md#retrieval-audit) differed (ADNI / AIBL / NACC). |
 | **+1.99 / +1.23 / +0.04 pp** accuracy change | Compared with fixed PrimeKG triggers on ADNI / AIBL / NACC. None passed the three-cohort Holm correction. |
 | **+4.06 pp** MCI recall on NACC | More correct MCI decisions were largely offset by fewer correct decisions in the other classes. [Class analysis](docs/RESULTS.md#class-level-analysis) |
 
@@ -54,7 +53,7 @@ The PrimeKG snapshot contains 8,100,498 directed records. The budget applies onl
 
 *An untrained reader processes two synthetic inputs. Both select A2, B2 and D1. Their other two choices differ. Percentages are weights within the selected five.* [Generate the example](scripts/study_figures.py)
 
-In the study, among pairs with identical nonempty triggers, the selected group sets differed in **54.36% / 79.87% / 76.76%** of comparisons. Pairs can share records and recur across seeds. This measures variation in retrieval. Clinical relevance requires separate evidence. [Pair definitions and AIBL breakdown](docs/ABLATIONS.md#retrieval-audit)
+The study compares unordered pairs within each held-out fold and seed, ignoring group rank. Pairs may share records and recur across seeds. Clinical relevance requires separate evidence. [AIBL breakdown](docs/ABLATIONS.md#retrieval-audit)
 
 ## Main results
 
@@ -112,17 +111,17 @@ python -m tracekg.train AIBL --arms T5 --seeds 11 --folds 1 --out runs/check
 ```
 
 <details>
-<summary>Repository map · 项目结构</summary>
+<summary>Repository map</summary>
 
-| Path | Contents · 内容 |
+| Path | Contents |
 |---|---|
-| [tracekg/](tracekg) | Data pipeline, training and evaluation · 数据、训练与评估 |
-| [tracekg/models/](tracekg/models) | [Refinement](tracekg/models/refine.py), [retrieval](tracekg/models/ace.py), [fusion](tracekg/models/backbone.py) · 精炼、读取、融合 |
-| [tracekg/baselines/](tracekg/baselines) | External methods · 横向对照 |
-| [configs/](configs) | Cohort definitions · 队列配置 |
-| [results/](results) | Aggregate tables · 汇总数据 |
-| [docs/](docs/README.md) · [assets/](assets) | Guides and figures · 文档与图表 |
-| [scripts/](scripts) · [tests/](tests) · [CI](.github/workflows/smoke.yml) | Audits, plots and checks · 核验、绘图与测试 |
+| [tracekg/](tracekg) | Data pipeline, training and evaluation |
+| [tracekg/models/](tracekg/models) | [Refinement](tracekg/models/refine.py), [retrieval](tracekg/models/ace.py), [fusion](tracekg/models/backbone.py) |
+| [tracekg/baselines/](tracekg/baselines) | External methods |
+| [configs/](configs) | Cohort definitions |
+| [results/](results) | Aggregate tables |
+| [docs/](docs/README.md) · [assets/](assets) | Guides and figures |
+| [scripts/](scripts) · [tests/](tests) · [CI](.github/workflows/smoke.yml) | Audits, plots and checks |
 
 </details>
 

@@ -1,14 +1,12 @@
-# TRACE-KG
+![TRACE-KG](assets/trace-kg.png)
 
-**Task-Oriented Refinement and Adaptive Contextual Encoding of Medical Knowledge Graphs for Multimodal Cognitive Impairment Classification**
+**面向多模态认知障碍分类的医学知识图谱任务导向精炼与自适应上下文编码**
 
 TAN XIN KAI · [English](README.md) · [简体中文](README.zh-CN.md) · [文档导航](docs/README.md) · [快速开始](#快速开始) · [主要结果](#主要结果) · [图集](docs/GALLERY.md)
 
-[![Reproducibility workflow](https://github.com/TAN-XINKAI/TRACE-KG/actions/workflows/smoke.yml/badge.svg?branch=main)](https://github.com/TAN-XINKAI/TRACE-KG/actions/workflows/smoke.yml)
-![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-315985)
+[![复现检查](https://github.com/TAN-XINKAI/TRACE-KG/actions/workflows/smoke.yml/badge.svg?branch=main)](https://github.com/TAN-XINKAI/TRACE-KG/actions/workflows/smoke.yml)
+![Python 3.12 和 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-315985)
 ![PyTorch 2.11](https://img.shields.io/badge/PyTorch-2.11-007669)
-
-![TRACE-KG research overview](assets/trace-kg.png)
 
 ## 研究概要
 
@@ -29,6 +27,7 @@ TRACE-KG 在三个队列上研究这两个问题。模型结合单次就诊的�
 |---|---|
 | 局部入边保留 **5.12%–5.17%** | 关系组前向缓存减少 **32.6%–36.9%**，预训练实体表另计。 |
 | 准确率变化 **−0.61 至 +0.13 个百分点** | 固定读取器，比较精炼库与完整任务邻域。 |
+| 读取结果不同的记录对占 **54.36%、79.87%、76.76%** | 只比较触发集合相同且非空的记录对。[入选的五个关系组](docs/ABLATIONS.md#retrieval-audit)中至少有一个不同就计入差异。 |
 | 准确率变化 **+1.99 / +1.23 / +0.04 个百分点** | 相对 PrimeKG 固定触发框架，三个队列经 Holm 校正后均未达到显著水平。 |
 | NACC 的 MCI 召回率提高 **4.06 个百分点** | 轻度认知障碍的正确判别增加，其他两类的正确判别减少，抵消了大部分收益。[分类别分析](docs/RESULTS.md#class-level-analysis) |
 
@@ -54,7 +53,7 @@ TRACE-KG 在三个队列上研究这两个问题。模型结合单次就诊的�
 
 *未训练的读取器对两组合成输入都选中 A2、B2 和 D1，另两组各不相同。百分比表示入选五组内的相对权重。* [绘图代码](scripts/study_figures.py)
 
-在真实队列中，对触发集合相同且非空的记录进行配对，前五组知识集合不同的比例依次为 **54.36%、79.87%、76.76%**。同一条记录可能参与多对比较，同一对也会在不同种子下重复计数。读取有差异，能否符合医学判断仍需独立验证。[配对与 AIBL 分层](docs/ABLATIONS.md#retrieval-audit)
+真实记录在同一折、同一种子下配对，只比较入选集合，忽略排序。一条记录可参与多对比较，同一对也可能在不同种子下重复计数。读取差异的临床意义仍需独立验证。[AIBL 分层结果](docs/ABLATIONS.md#retrieval-audit)
 
 ## 主要结果
 
@@ -112,17 +111,17 @@ python -m tracekg.train AIBL --arms T5 --seeds 11 --folds 1 --out runs/check
 ```
 
 <details>
-<summary>Repository map · 项目结构</summary>
+<summary>项目结构</summary>
 
-| Path | Contents · 内容 |
+| 路径 | 内容 |
 |---|---|
-| [tracekg/](tracekg) | Data pipeline, training and evaluation · 数据、训练与评估 |
-| [tracekg/models/](tracekg/models) | [Refinement](tracekg/models/refine.py), [retrieval](tracekg/models/ace.py), [fusion](tracekg/models/backbone.py) · 精炼、读取、融合 |
-| [tracekg/baselines/](tracekg/baselines) | External methods · 横向对照 |
-| [configs/](configs) | Cohort definitions · 队列配置 |
-| [results/](results) | Aggregate tables · 汇总数据 |
-| [docs/](docs/README.md) · [assets/](assets) | Guides and figures · 文档与图表 |
-| [scripts/](scripts) · [tests/](tests) · [CI](.github/workflows/smoke.yml) | Audits, plots and checks · 核验、绘图与测试 |
+| [tracekg/](tracekg) | 数据处理、训练与评估 |
+| [tracekg/models/](tracekg/models) | [图谱精炼](tracekg/models/refine.py)、[知识读取](tracekg/models/ace.py)、[多模态融合](tracekg/models/backbone.py) |
+| [tracekg/baselines/](tracekg/baselines) | 横向对照方法 |
+| [configs/](configs) | 队列配置 |
+| [results/](results) | 汇总数据 |
+| [docs/](docs/README.md) · [assets/](assets) | 文档与图表 |
+| [scripts/](scripts) · [tests/](tests) · [持续集成](.github/workflows/smoke.yml) | 核验、绘图与测试 |
 
 </details>
 

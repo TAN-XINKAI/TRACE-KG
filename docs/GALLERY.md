@@ -4,12 +4,16 @@
 
 ## Rebuild the figures
 
-Install the project dependencies and Matplotlib (tested with 3.10.1). Run from the repository root. The second command renders three new English SVGs. The optional third command also generates Chinese SVGs with an installed Chinese font. Text is outlined in these six files.
+Run from the repository root after installing the project dependencies. The study SVGs use outlined text.
 
-```console
+```shell
+# Install the tested plotting dependency.
 python -m pip install matplotlib==3.10.1
+# Render the banner, architecture, compression and comparison as PNG and SVG.
 python scripts/figures.py
+# Render the English cohort, budget and retrieval SVGs.
 python -m scripts.study_figures
+# Optional alternative: render both languages using an installed Chinese font.
 python -m scripts.study_figures --zh-font "Microsoft YaHei"
 ```
 
