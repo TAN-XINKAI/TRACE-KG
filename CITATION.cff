@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this course research software and the original sources of any data or baselines used."
+title: "TRACE-KG: Task-Oriented Refinement and Adaptive Contextual Encoding of Medical Knowledge Graphs for Multimodal Cognitive Impairment Classification"
+type: software
+authors:
+  - family-names: "Tan"
+    given-names: "Xin Kai"
+version: "25.0"
+repository-code: "https://github.com/TAN-XINKAI/TRACE-KG"
