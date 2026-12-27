@@ -125,6 +125,18 @@ Each cell gives the difference in percentage points followed by the Holm-adjuste
 | T5 − BAT | +2.56 (0.03163) | +1.61 (0.006884) | +0.15 (0.6397) |
 | T5 − TabICLv2 | -1.99 (0.07136) | +0.71 (0.4674) | -2.25 (4.238e-08) |
 
+## Neighborhood fidelity
+
+At the 5% budget, refinement preserved the mean neighbor direction better than the average of three random draws at 82 of 84 cohort-specific anchors. Two tied. Each draw kept the same anchor quotas and protected edges. The target for cosine similarity is 1 and for total variation (TV) it is 0.
+
+| Cohort | Refined cosine | Mean random cosine | Refined TV | Mean random TV |
+|---|---:|---:|---:|---:|
+| ADNI | 0.873 | 0.765 | 0.113 | 0.170 |
+| AIBL | 0.866 | 0.724 | 0.150 | 0.209 |
+| NACC | 0.876 | 0.762 | 0.128 | 0.193 |
+
+The [structural summary](../results/refinement_audit.csv) also compares groups shared by all four banks, with each group measured against its full neighborhood counterpart. The [classification control](../results/study_banks.csv) used one fixed random bank per cohort across all three training seeds. Higher fidelity did not consistently improve accuracy.
+
 ## Edge budget
 
 Each cell gives accuracy / macro F1 (%). The five read positions are held fixed. [Study aggregates](../results/study_results.csv)

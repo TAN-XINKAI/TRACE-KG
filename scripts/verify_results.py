@@ -3,7 +3,7 @@
 import csv
 from math import isclose
 from pathlib import Path
-from statistics import stdev
+from statistics import median, stdev
 
 root = Path(__file__).resolve().parents[1] / "results"
 
@@ -88,3 +88,31 @@ for arm in ("hardprime", "T5", "C5"):
             correct = sum(int(r["correct" + v["seed"]]) for r in pair)
             assert isclose(correct * 100 / int(cohorts["AIBL"]["total"]), float(v["acc"]))
 print("PASS | Seed SDs, 24 paired contrasts, cohort totals and AIBL strata.")
+
+# The report rounds the three-draw structural summary to three decimals.
+audit = read("refinement_audit")
+assert sorted(r["cohort"] for r in audit) == sorted(cohorts)
+for r in audit:
+    ds = r["cohort"]
+    b = next(v for v in read("study_banks") if v["ds"] == ds and v["arm"] == "T5")
+    anchors = next(v["candidate"] for v in coverage if v["cohort"] == ds)
+    assert int(r["cosine_wins"]) + int(r["cosine_ties"]) == int(r["anchors"]) == int(anchors)
+    assert int(r["random_draws"]) == 3 and 0 < int(r["common_groups"]) <= int(b["groups"])
+    for label, key in (("cosine", "cos"), ("tv", "tv")):
+        assert isclose(float(r["refined_" + label]), float(b[key]), abs_tol=0.0005)
+assert sum(int(r["cosine_wins"]) for r in audit) == 82
+
+cases = read("aibl_entity_sets")
+assert len(cases) == 15
+counts = []
+for fold in range(1, 6):
+    block = [r for r in cases if int(r["fold"]) == fold]
+    assert sorted(int(r["seed"]) for r in block) == [11, 23, 37]
+    assert len({r["records"] for r in block}) == 1
+    counts.append(int(block[0]["records"]))
+    for r in block:
+        assert 1 <= int(r["distinct_sets_after_filter"]) <= int(r["distinct_sets"]) <= counts[-1]
+assert sum(counts) == 69 and (min(counts), max(counts)) == (11, 17)
+sizes = [int(r["distinct_sets"]) for r in cases]
+assert (min(sizes), median(sizes), max(sizes)) == (3, 5, 8)
+print("PASS | Structural summary and AIBL entity-set counts.")

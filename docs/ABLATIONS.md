@@ -44,11 +44,17 @@ Within the same held-out fold and seed, form unordered pairs with the same nonem
 
 | Cohort | Pair comparisons | Different entity sets | Different group sets |
 |---|---:|---:|---:|
-| ADNI | 447 | 243 | 243 (54.36%) |
-| AIBL | 3,204 | 2,445 | 2,559 (79.87%) |
-| NACC | 7,530 | 5,740 | 5,780 (76.76%) |
+| ADNI | 447 | 243 (54.36%) | 243 (54.36%) |
+| AIBL | 3,204 | 2,445 (76.31%) | 2,559 (79.87%) |
+| NACC | 7,530 | 5,740 (76.23%) | 5,780 (76.76%) |
 
 Selection varies even when triggers coincide. These totals cannot determine whether the chosen groups are medically appropriate.
+
+### How many entity sets share the same triggers?
+
+In AIBL, the rules activated only *dementia* and *memory impairment* for 69 records across five folds. Each held-out fold contained 11–17 such records. Within each of the [15 fold and seed combinations](../results/aibl_entity_sets.csv), the model selected 3–8 distinct entity sets (median 5). Each seed uses the same records.
+
+The last column counts distinct sets after intersecting each selected set with the four entities covered by AIBL rules. This post hoc filter yielded 2–5 sets per model, counting an empty intersection as one possible set. The model was not refitted with a smaller candidate pool.
 
 ### Where did the AIBL gain occur?
 

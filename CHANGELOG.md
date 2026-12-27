@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the [three-draw structural comparison](docs/RESULTS.md#neighborhood-fidelity) and [AIBL same-trigger analysis](docs/ABLATIONS.md#how-many-entity-sets-share-the-same-triggers) from the full five-fold study. These summaries use existing results. Model code, weights, splits and classification metrics are unchanged.
+
 - Reorganized the English and Chinese overviews around graph size, patient-specific retrieval and downstream evaluation.
 - Added plots for class counts, budget sensitivity and a synthetic forward pass, with [generation instructions](docs/GALLERY.md).
 - Added the [architecture](docs/ARCHITECTURE.md), [aggregate tables](docs/RESULTS.md), [ablation guide](docs/ABLATIONS.md) and [limitations](docs/LIMITATIONS.md).
