@@ -23,6 +23,19 @@ python -m tracekg.report mci --folder runs/paper
 - **Statistics.** Compare the number of correct votes per person (0–3) via two-sided exact sign flips. Internal uses six separate families of three cohorts. The transfer comparison is X minus T5. Other rows are T5 minus reference. The exploratory MCI command restricts analysis to true MCI, correcting all nine tests jointly. Compare [accuracy](../results/verified_contrasts.csv) and [MCI](../results/mci_exploratory.csv), using holm_9 for MCI. Intervals use 5,000 class-stratified draws and can vary with the bootstrap stream. They are marginal, not simultaneous intervals.
 - **Storage.** The theoretical group arrays use 4 × (257 + anchor count) bytes per group. Historical timing measurements included an unused square Gram buffer, removed from this release. The [audit](../results/cache.csv) excludes the external entity table from both totals.
 
+## Additional retrieval summaries
+
+These commands require authorized inputs. The first refits 15 T5 models per cohort to count group and entity selections. The second only reads AIBL predictions made by the internal runs above, checks fold alignment, and counts correct decisions by trigger status. Keep the inputs and any prediction files private.
+
+```powershell
+foreach ($ds in 'ADNI','AIBL','NACC') {
+    python -m scripts.retrieval_audit --refit $ds
+}
+python -m scripts.retrieval_audit --strata runs/paper
+```
+
+Compare with [coverage](../results/retrieval_summary.csv) and [AIBL strata](../results/trigger_summary.csv). The public verification script checks their internal consistency without refitting.
+
 ## Horizontal comparison
 
 Follow the [external setup](METHODS.md) for relation vectors and TabICL weights first. The methods are the single-visit BAT adaptation of [GraphCare, ICLR 2024](https://proceedings.iclr.cc/paper_files/paper/2024/hash/484d254ff80e99d543159440a06db0de-Abstract-Conference.html) and pretrained [TabICLv2, ICML 2026](https://proceedings.mlr.press/v306/qu26a.html). Years identify the original methods. The numbers are from the course cohorts.

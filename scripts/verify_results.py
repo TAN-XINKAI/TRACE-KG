@@ -3,6 +3,7 @@
 import csv
 from math import isclose
 from pathlib import Path
+from statistics import stdev
 
 root = Path(__file__).resolve().parents[1] / "results"
 
@@ -38,3 +39,52 @@ for ds, count in [("ADNI", 433), ("AIBL", 231), ("NACC", 686)]:
     assert int(b["retained"]) == count
     print(ds, "edges", count, "accuracy", round(float(m[ds, "T5"]["acc"]), 2))
 print("PASS | 30 means, 90 seed-level and 450 fold-level rows. No patient data needed.")
+
+for (ds, arm), row in m.items():
+    values = [float(x["acc"]) for x in s if (x["ds"], x["arm"]) == (ds, arm)]
+    assert isclose(stdev(values), float(row["acc_sd"]), abs_tol=1e-8)
+
+scores = {(r["ds"], r["arm"]): float(r["acc"]) for r in read("study_results")
+          if r["split"] == "cv"}
+scores.update({k: float(r["acc"]) for k, r in m.items()})
+contrasts = read("verified_contrasts")
+assert len(contrasts) == 24
+for r in contrasts:
+    ds = r["ds"]
+    delta = scores[ds, r["left"]] - scores[ds, r["right"]]
+    assert isclose(delta, float(r["delta_pp"]), abs_tol=1e-8)
+    assert sum(int(r[k]) for k in ("wins", "ties", "losses")) == int(m[ds, "T5"]["n"])
+
+cohorts = {r["ds"]: r for r in read("study_cohorts")}
+assert sum(int(r["total"]) for r in cohorts.values()) == 4869
+coverage = read("retrieval_summary")
+assert sorted(x["cohort"] for x in coverage) == sorted(cohorts)
+for row in coverage:
+    ds = row["cohort"]
+    x = cohorts[ds]
+    parts = [v for v in read("study_splits") if v["ds"] == ds]
+    assert len(parts) == 5 and sum(int(v["eval"]) for v in parts) == int(x["total"])
+    assert x["total"] == row["n"] == m[ds, "T5"]["n"]
+    assert x["none"] == row["empty"]
+    assert int(x["total"]) == sum(int(x[k]) for k in ("nc", "mci", "third"))
+    assert int(row["entity_diffs"]) <= int(row["group_diffs"]) <= int(row["pairs"])
+    assert int(row["triggered"]) <= int(row["mapped"]) <= int(row["candidate"])
+    assert int(row["selected"]) <= int(row["candidate"])
+
+aibl = read("trigger_summary")
+assert len(aibl) == 6
+for arm in ("hardprime", "T5", "C5"):
+    pair = [r for r in aibl if r["model"] == arm]
+    assert sorted(r["trigger"] for r in pair) == ["empty", "nonempty"]
+    assert sum(int(r["n"]) for r in pair) == int(cohorts["AIBL"]["total"])
+    for r in pair:
+        counts = [int(r["correct" + k]) for k in ("11", "23", "37")]
+        rates = [100 * v / int(r["n"]) for v in counts]
+        assert sum(counts) == int(r["total"])
+        assert isclose(stdev(rates), float(r["sd"]), abs_tol=1e-8)
+        assert isclose(sum(rates) / 3, float(r["mean"]))
+    for v in s:
+        if (v["ds"], v["arm"]) == ("AIBL", arm):
+            correct = sum(int(r["correct" + v["seed"]]) for r in pair)
+            assert isclose(correct * 100 / int(cohorts["AIBL"]["total"]), float(v["acc"]))
+print("PASS | Seed SDs, 24 paired contrasts, cohort totals and AIBL strata.")

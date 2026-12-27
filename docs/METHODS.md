@@ -13,7 +13,7 @@ python -m unittest discover
 python -m tracekg.demo
 ```
 
-The demo uses artificial AIBL-shaped records, fake embeddings and made-up edges. It checks shapes, training, fold aggregation and a 400,044-parameter T5 classifier. Scores from this demo have no clinical interpretation. To rebuild the four English graphics, install Matplotlib and run `python scripts/figures.py`. The Chinese gallery uses separate figures rendered from the report.
+The demo uses artificial AIBL-shaped records, fake embeddings and made-up edges. It checks shapes, training, fold aggregation and a 400,044-parameter T5 classifier. Scores from this demo have no clinical interpretation. To rebuild the four English graphics, install Matplotlib and run `python scripts/figures.py`. For cohort counts, synthetic retrieval and budget plots, see the [gallery](GALLERY.md).
 
 ## Which experiment answers which question?
 
@@ -23,17 +23,24 @@ The demo uses artificial AIBL-shaped records, fake embeddings and made-up edges.
 | `hardprime` | Clinical triggers and PrimeKG embeddings | Original framework reference |
 | `harddem` | Same triggers, DemRKG embeddings | Alternate graph under fixed triggers |
 | `static` | Fixed triggers with the refined neighborhood folded into entity vectors | Can fixed triggers use the refined graph? |
-| `C5` | Clinical query projected to five tokens without an external graph | Capacity-matched test of graph content |
+| `C5` | Clinical query projected to five tokens without an external graph | Five-position control for external graph content |
 | `D` | Adaptive reader over DemRKG | Alternate graph with the new reader |
 | `Full` | Adaptive reader over all incoming task edges | Reference for the compression experiment |
 | `T5` | TRACE-KG with a 5% per-entity edge budget | Main system |
 | `T1 T10 T25` | Other per-entity budgets | Budget sensitivity |
 | `Random` | One random draw matching the 5% budget and protected internal edges | Direction and relation fidelity control |
+| `Swap` | Shuffled source control | Preserve relation and target-type strata |
+| `L` | Field-mapped medical entities only | Remove additional core anchors |
+| `M1`, `M2`, `M3`, `M4`, `M5` | Five matched replacement pools | Replace additional core anchors while matching graph properties |
 | `X` | Union of the other cohorts' entity lists with neighborhoods rebuilt from the shared PrimeKG snapshot | Transfer the bank, train on the target cohort |
 | `BAT` | Single-visit GraphCare-BAT adaptation (2024) | External graph-based comparison |
 | `TabICLv2` | Pretrained tabular inference (2026) on the aligned feature and mask matrix | External graph-free comparison |
 
 The nominal 5% **edge** budget and the **five** retrieved groups are separate parameters. Full refers to the complete one-hop task neighborhood, not online attention over all 129,262 graph entries. X retains the target cohort's full input and training labels. It is not a zero-shot transfer of a classifier.
+
+### Historical codes in the extended study table
+
+[Extended results](../results/study_results.csv) also include earlier diagnostics without a current training command. `E` reads pretrained entities in five positions. `L0` and `L05` use a uniform or square-root frequency prior, respectively. The single-vector variants `oneC`, `oneE`, `oneT5`, `oneFull` and `oneTriple` correspond to projection, entity, compact group, full group and individual triple representations. These codes are separate from the active `L` control.
 
 ## Main comparison
 
@@ -108,7 +115,7 @@ For paper-specific families and sensitivity controls, use [the table replay comm
 
 ## Sources and scope
 
-- Clinical priors and baseline conventions follow the course copy of [DemRKG clinicalKG](https://github.com/GoqiTea018/DemRKG-model). Check access and licensing with its maintainer.
+- Clinical priors and baseline conventions follow the course copy of DemRKG clinicalKG (`GoqiTea018/DemRKG-model`). Check access and licensing with its maintainer.
 - Source graph and indexing context come from [PrimeKG](https://github.com/mims-harvard/PrimeKG) and its [data record](https://doi.org/10.7910/DVN/IXA7BM).
 - Related implementations include [GraphCare](https://github.com/pat-jj/GraphCare) and [TabICL](https://github.com/soda-inria/tabicl). The reader, preprocessing and study protocol here follow the local course experiments.
 - This package is a research companion to the TRACE-KG course report by TAN XIN KAI. It does not confer access to clinical datasets or external models. See the [provider links](DATA.md) for their respective terms.

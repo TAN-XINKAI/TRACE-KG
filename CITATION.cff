@@ -5,5 +5,4 @@ type: software
 authors:
   - family-names: "Tan"
     given-names: "Xin Kai"
-version: "25.0"
 repository-code: "https://github.com/TAN-XINKAI/TRACE-KG"

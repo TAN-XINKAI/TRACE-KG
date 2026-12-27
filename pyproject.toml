@@ -1,0 +1,8 @@
+# Run from the checkout so the cohort configurations stay next to tracekg/.
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["private", "runs", "weights"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

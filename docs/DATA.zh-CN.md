@@ -20,7 +20,7 @@
 | AIBL | [AIBL 合作申请](https://aibl.org.au/collaboration/) 提交外部研究意向 | 年龄、性别、APOE、MMSE、CDR、即时与延迟回忆、当次标签、MRI。通过 ADNI 共享的子集需另核对覆盖范围 |
 | NACC | [Data Front Door](https://www.naccdata.org/data-front-door) | UDS 临床表、诊断、表单版本、匹配的 MRI 及关联信息。第三类为痴呆，不能统一改写为 AD |
 | PrimeKG | [Harvard Dataverse](https://doi.org/10.7910/DVN/IXA7BM) 与[维护仓库](https://github.com/mims-harvard/PrimeKG) | 保留来源版本、文件校验值、有向关系顺序、实体名称和类型 |
-| DemRKG | [课程记录的上游地址](https://github.com/GoqiTea018/DemRKG-model) | 地址可访问性尚未独立确认。可向课程项目方申请 clinicalKG 版本、三个队列的种子表、专用图谱及配套权重 |
+| DemRKG | 课程记录的上游地址 (`GoqiTea018/DemRKG-model`) | 地址可访问性尚未独立确认。可向课程项目方申请 clinicalKG 版本、三个队列的种子表、专用图谱及配套权重 |
 
 不同队列分别遵守各自的数据使用、致谢和发表条件。申请和身份核对在获批环境中完成。不要把关联表、原始影像、逐人预测或权重提交到 GitHub。
 

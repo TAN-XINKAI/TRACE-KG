@@ -1,8 +1,37 @@
-# TRACE-KG · 论文图集
+# Figure gallery · 科研图集
 
-以下是课程报告 V25 中的中文原图。架构图说明计算过程，其余各图均以本次全量五折结果为准。英文首页的示意图及汇总图由 [绘图脚本](../scripts/figures.py) 生成。
+[English](../README.md) · [中文](../README.zh-CN.md) · [Documentation](README.md)
 
-[返回首页](../README.md) · [中文说明](../README.zh-CN.md) · [数据准备](DATA.zh-CN.md)
+## Rebuild the figures
+
+Install the project dependencies and Matplotlib (tested with 3.10.1). Run from the repository root. The second command renders three new English SVGs. The optional third command also generates Chinese SVGs with an installed Chinese font. Text is outlined in these six files.
+
+```console
+python -m pip install matplotlib==3.10.1
+python scripts/figures.py
+python -m scripts.study_figures
+python -m scripts.study_figures --zh-font "Microsoft YaHei"
+```
+
+The [original graphics](../scripts/figures.py) include the banner, workflow, compression and method comparison. The [study plots](../scripts/study_figures.py) read public aggregate CSV files. The example uses seeded synthetic fields, synthetic embeddings and one untrained forward pass. The relative token norms equal the normalized selected weights in this example. The six Chinese PNG panels below are static illustrations.
+
+## Three cohorts and five budgets
+
+![NC, MCI and third-label counts](../assets/cohorts.svg)
+
+*Bar widths show composition within each cohort. Labels give record counts.*
+
+![Budget sensitivity for accuracy and macro F1 in three cohorts](../assets/budget.svg)
+
+*The edge budget varies. The reader keeps five groups at all settings.*
+
+![两项指标在五种局部入边预算下的表现](../assets/budget-zh.svg)
+
+*各面板纵轴范围不同，绿色阴影标出 5% 预算。*
+
+![Example of shared and differing choices from one synthetic bank](../assets/retrieval.svg)
+
+*Each colored child is a selected relation group. Group labels are arbitrary.*
 
 ## 01　从共享图谱到患者知识表示
 

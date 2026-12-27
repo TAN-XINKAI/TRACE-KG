@@ -1,56 +1,101 @@
-<p align="center"><img src="assets/trace-kg.png" alt="TRACE-KG. A compact graph for each task. A different reading for each patient." width="100%"></p>
+# TRACE-KG
 
-<h2 align="center">Task-Oriented Refinement and Adaptive Contextual Encoding of Medical Knowledge Graphs for Multimodal Cognitive Impairment Classification</h2>
+**Task-Oriented Refinement and Adaptive Contextual Encoding of Medical Knowledge Graphs for Multimodal Cognitive Impairment Classification**
 
-<p align="center"><strong>TAN XIN KAI</strong> · Knowledge Graphs and Cognitive Intelligence · V25</p>
-<p align="center"><a href="README.zh-CN.md">中文</a> · <a href="#quick-start">Quick start</a> · <a href="docs/DATA.md">Data access</a> · <a href="docs/METHODS.md">Reproduction</a> · <a href="docs/GALLERY.md">Paper figures</a> · <a href="results/main.csv">Results</a></p>
+TAN XIN KAI · [English](README.md) · [简体中文](README.zh-CN.md) · [Documentation](docs/README.md) · [Quick start](#quick-start) · [Results](#main-results) · [Figure gallery](docs/GALLERY.md)
 
-How much of a medical graph does a classifier need to read? TRACE-KG selects a small, shared neighborhood for each cohort. A single query built from the patient's measurements then weights entities and relation groups. Two patients who satisfy identical threshold rules can retrieve different evidence.
+[![Reproducibility workflow](https://github.com/TAN-XINKAI/TRACE-KG/actions/workflows/smoke.yml/badge.svg?branch=main)](https://github.com/TAN-XINKAI/TRACE-KG/actions/workflows/smoke.yml)
+![Python 3.12 and 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-315985)
+![PyTorch 2.11](https://img.shields.io/badge/PyTorch-2.11-007669)
 
-![Offline graph refinement, patient-specific retrieval and multimodal fusion](assets/architecture.png)
+![TRACE-KG research overview](assets/trace-kg.png)
 
-**Offline.** Begin with the DemRKG project's medical entities. Select incoming PrimeKG edges to preserve the direction of the neighborhood mean and the distribution of relation types. Cache one vector per entity–relation group.
+## Overview
 
-**Online.** Combine values, missingness and training-fold evidence into one query. Rank entities and then relation groups within each entity. Pass the five highest-weighted groups to a classifier that also reads medical history, structured assessments and MRI features. The diagram is schematic. Retrieval weights are internal model signals.
+**How much of a medical knowledge graph does one classification task need? Can two patients who trigger the same rules still retrieve different knowledge?**
 
-## What changes when the graph gets smaller?
+TRACE-KG studies both questions in three cohorts. It combines clinical history, cognitive and functional measurements, and MRI features to classify a single visit.
 
-![Task-neighborhood edge counts and accuracy with the reader held fixed](assets/compression.png)
+1. **Task-oriented refinement (TOR)** builds a shared bank for each cohort. It selects incoming edges for each medical anchor to preserve neighborhood direction and relation frequencies.
+2. **Adaptive contextual encoding (ACE)** turns observed fields into one query. It scores anchors and their relation groups, then passes five weighted vectors to the multimodal classifier.
 
-The denominator is **all incoming edges to the cohort's candidate entities**. The 8,100,498 directed records in the source snapshot were used upstream for embedding training. About 95% fewer local edges does not imply a 95% reduction in pretraining time, memory or latency. With the same reader, the largest observed absolute accuracy difference was 0.61 percentage points. Formal equivalence was not tested.
+![Offline selection, online retrieval and multimodal prediction](assets/architecture.png)
 
-## How does the classifier compare?
+*The bank stays fixed within a cohort. Each patient's measurements determine which five groups enter the classifier.* [Equations and source code](docs/ARCHITECTURE.md)
 
-Five-fold out-of-fold accuracy (%), averaged over seeds 11, 23 and 37. Each cohort has a separate classifier. The third category is Alzheimer's disease in ADNI and AIBL and dementia in NACC.
+## Key findings
 
-| Method | Knowledge source | ADNI | AIBL | NACC |
-|:--|:--|--:|--:|--:|
-| Multimodal backbone | None | 75.26 | 87.73 | 80.52 |
-| Fixed triggers | PrimeKG | 79.14 | 89.08 | 80.52 |
-| Fixed triggers | DemRKG | 79.70 | 88.82 | 80.54 |
-| Fixed triggers | Static refined graph | 79.40 | 89.15 | 80.46 |
-| GraphCare-BAT adapter (2024) | Refined graph | 78.58 | 88.70 | 80.40 |
-| TabICLv2 (2026) | Pretrained tabular model | **83.13** | 89.60 | **82.81** |
-| Context-only projection | No external graph | 81.75 | 89.60 | 80.66 |
-| Adaptive reader | DemRKG | 81.60 | 89.73 | 80.55 |
-| Adaptive reader | Full task neighborhood | 81.75 | 90.18 | 80.55 |
-| **TRACE-KG** | **Refined graph** | 81.13 | **90.31** | 80.55 |
+| Across 4,869 records | What the comparison shows |
+|---|---|
+| **5.12–5.17%** of local incoming edges retained | The forward cache for relation groups shrank **32.6–36.9%**. The pretrained entity table is counted separately. |
+| **−0.61 to +0.13 pp** accuracy change | Same reader, compact bank versus the full task neighborhood. |
+| **+1.99 / +1.23 / +0.04 pp** accuracy change | Compared with fixed PrimeKG triggers on ADNI / AIBL / NACC. None passed the three-cohort Holm correction. |
+| **+4.06 pp** MCI recall on NACC | More correct MCI decisions were largely offset by fewer correct decisions in the other classes. [Class analysis](docs/RESULTS.md#class-level-analysis) |
 
-**One useful distinction.** Relative to fixed triggers with PrimeKG, MCI recall increased by 1.67, 2.33 and 4.06 points. The NACC accuracy difference was only +0.04 points. The context-only projection remains competitive. These comparisons do not establish a consistent independent gain from medical edges.
+Differences use unrounded means. One pp is one percentage point. [Storage](results/cache.csv) · [Paired tests](results/verified_contrasts.csv)
 
-![Accuracy, macro F1, three class recalls, macro AUROC and parameter counts](assets/comparison.png)
+## Datasets
 
-Radar axes run from 40 to 100%. Counts are model parameters in millions, in legend order. They exclude the external graph bank and the standalone MRI extractor. TabICLv2 uses pretrained parameters. GraphCare-BAT was adapted to a single visit. See [scores](results/main.csv), [paired comparisons](results/paired.csv) and [protocol](docs/METHODS.md).
+![Class counts for ADNI, AIBL and NACC](assets/cohorts.svg)
+
+*Each cohort has its own five-fold split and classifier. The third label is Alzheimer's disease in ADNI and AIBL, and dementia in NACC.* [Counts](results/study_cohorts.csv) · [Data access and preprocessing](docs/DATA.md)
+
+## Knowledge refinement
+
+The PrimeKG snapshot contains 8,100,498 directed records. The budget applies only to edges entering the cohort's candidate anchors. The candidates combine rule-mapped entities and core concepts from the DemRKG project.
+
+![Local edge reduction and accuracy with the same reader](assets/compression.png)
+
+*ADNI retains 433 of 8,373 incoming edges, AIBL 231 of 4,516 and NACC 686 of 13,324. Each group stores a summary of its neighbors, so storage falls more slowly than edge count.* [Budget curves](docs/ABLATIONS.md#edge-budget)
+
+## Patient-adaptive retrieval
+
+![Two synthetic inputs select three shared groups and two distinct groups each](assets/retrieval.svg)
+
+*An untrained reader processes two synthetic inputs. Both select A2, B2 and D1. Their other two choices differ. Percentages are weights within the selected five.* [Generate the example](scripts/study_figures.py)
+
+In the study, among pairs with identical nonempty triggers, the selected group sets differed in **54.36% / 79.87% / 76.76%** of comparisons. Pairs can share records and recur across seeds. This measures variation in retrieval. Clinical relevance requires separate evidence. [Pair definitions and AIBL breakdown](docs/ABLATIONS.md#retrieval-audit)
+
+## Main results
+
+Three-class accuracy (%) shown as mean ± sample SD over three seeds. Each seed pools predictions across the five held-out folds. **Bold** marks the best mean and *italics* the next distinct mean, including ties.
+
+| Method | ADNI | AIBL | NACC |
+|---|---:|---:|---:|
+| Multimodal backbone | 75.26 ± 1.04 | 87.73 ± 0.87 | 80.52 ± 0.16 |
+| PrimeKG · fixed triggers | 79.14 ± 1.07 | 89.08 ± 0.40 | 80.52 ± 0.20 |
+| DemRKG · fixed triggers | 79.70 ± 0.69 | 88.82 ± 1.07 | 80.54 ± 0.16 |
+| Static refined graph | 79.40 ± 0.94 | 89.15 ± 0.39 | 80.46 ± 0.26 |
+| GraphCare-BAT adapter (2024) | 78.58 ± 1.23 | 88.70 ± 0.98 | 80.40 ± 0.25 |
+| TabICLv2 pretrained (2026) | **83.13 ± 0.27** | 89.60 ± 0.30 | **82.81 ± 0.22** |
+| Context-only projection | *81.75 ± 0.46* | 89.60 ± 0.56 | *80.66 ± 0.24* |
+| Adaptive DemRKG | 81.60 ± 0.67 | 89.73 ± 0.19 | 80.55 ± 0.23 |
+| Full task neighborhood | *81.75 ± 1.07* | *90.18 ± 0.49* | 80.55 ± 0.18 |
+| **TRACE-KG** | 81.13 ± 0.85 | **90.31 ± 0.34** | 80.55 ± 0.36 |
+
+![Three cohort radar plots comparing six metrics and classifier parameter counts](assets/comparison.png)
+
+*Radial axes span 40–100%. Parameter counts in millions exclude fixed graph banks and the MRI extractor. GraphCare-BAT adapts GraphCare (2024) to one visit. TabICLv2 (2026) uses pretrained weights.* [All metrics](docs/RESULTS.md)
+
+## Ablations
+
+Against a five-position projection of the same clinical query, the graph changed accuracy by **−0.61 / +0.71 / −0.11 pp**. The strongest evidence for refinement is better preservation of the neighborhood than equal-budget random selection. That advantage did not consistently translate to better classification.
+
+[Seven comparisons](docs/ABLATIONS.md) cover fixed triggers, full neighborhoods, projection without a graph, random selection, shuffled sources, cross-cohort banks and the edge budget.
 
 ## Quick start
 
-**Check the reported aggregates.** Python alone is sufficient. Run all commands from the repository root.
+Run from the repository root in a fresh Python environment.
+
+**1 · Check the published totals.** Python standard library only. No GPU, downloads or patient data required.
 
 ```console
 python scripts/verify_results.py
 ```
 
-**Run a CPU example.** Use a fresh Python 3.13 environment. Install the CPU build of PyTorch first if desired. The synthetic demo generates 45 fictional records and an artificial graph, runs four methods across five folds for one epoch, checks the model size and removes temporary files. No credentials or clinical downloads are needed.
+The last line reads `PASS | Seed SDs, 24 paired contrasts, cohort totals and AIBL strata.`
+
+**2 · Run a synthetic experiment.** Install dependencies once, then run the tests and four small CPU models on fabricated records.
 
 ```console
 python -m pip install -r requirements.txt
@@ -58,27 +103,46 @@ python -m unittest discover
 python -m tracekg.demo
 ```
 
-**Reproduce the study with approved data.** Start with [official access and preprocessing](docs/DATA.md), then follow [training and evaluation](docs/METHODS.md). Generate blank input headers with `python scripts/templates.py`. Raw cohort downloads require visit selection and mapping to the course definitions. They do not ship with the same aligned subjects, scans or graph checkpoint.
+Expected last line: `PASS | Synthetic data only. These scores are not study results.`
 
-## Code map
+**3 · Reproduce the study with authorized inputs.** Follow [data preparation](docs/DATA.md) and [study replay](docs/REPLAY.md). Once the AIBL folds and bank exist, this CPU check trains one fold and writes private predictions to `runs/check`.
 
-| Component | Entry points |
-|:--|:--|
-| Data and input contracts | [Configuration](configs) · [Field dictionary](docs/FIELDS.md) · [Import](tracekg/import_course.py) · [MRI](tracekg/mri.py) · [Folds](tracekg/prepare.py) |
-| Common classifier | [Multimodal backbone](tracekg/models/backbone.py) · [Training](tracekg/train.py) · [Evaluation](tracekg/evaluate.py) |
-| Fixed-trigger baseline | [Clinical rules](tracekg/models/rules.py) · [Original reader](tracekg/models/original.py) |
-| TRACE-KG | [DistMult](tracekg/distmult.py) · [Graph import](tracekg/graph.py) · [Refinement](tracekg/models/refine.py) · [Context](tracekg/features.py) · [Reader](tracekg/models/ace.py) |
-| External comparisons | [GraphCare-BAT adapter](tracekg/baselines/bat.py) · [TabICLv2](tracekg/baselines/tabicl_v2.py) |
-| Evidence | [Tables](results) · [Verification](scripts/verify_results.py) · [Tests](tests) · [Figure source](scripts/figures.py) |
+```console
+python -m tracekg.train AIBL --arms T5 --seeds 11 --folds 1 --out runs/check
+```
 
-## Evidence and scope
+<details>
+<summary>Repository map · 项目结构</summary>
 
-[Study protocol](docs/REPLAY.md) · [24 accuracy contrasts](results/verified_contrasts.csv) · [9 post hoc MCI contrasts](results/mci_exploratory.csv) · [Cache accounting](results/cache.csv)
+| Path | Contents · 内容 |
+|---|---|
+| [tracekg/](tracekg) | Data pipeline, training and evaluation · 数据、训练与评估 |
+| [tracekg/models/](tracekg/models) | [Refinement](tracekg/models/refine.py), [retrieval](tracekg/models/ace.py), [fusion](tracekg/models/backbone.py) · 精炼、读取、融合 |
+| [tracekg/baselines/](tracekg/baselines) | External methods · 横向对照 |
+| [configs/](configs) | Cohort definitions · 队列配置 |
+| [results/](results) | Aggregate tables · 汇总数据 |
+| [docs/](docs/README.md) · [assets/](assets) | Guides and figures · 文档与图表 |
+| [scripts/](scripts) · [tests/](tests) · [CI](.github/workflows/smoke.yml) | Audits, plots and checks · 核验、绘图与测试 |
 
-The 95% reduction applies to **incoming edges at task anchors**. Forward group storage fell by 32.6–36.9%. The three accuracy comparisons against the PrimeKG trigger baseline did not reach 0.05 after Holm adjustment. The MCI analysis was chosen after inspecting results. These are within-cohort comparisons, not independent clinical validation.
+</details>
 
-## Provenance and use
+## Reproducibility and limitations
 
-Course research implementation. This repository contains aggregate study results, synthetic examples and code. No individual records, scan files, predictions, graph embeddings or external model weights are distributed. Keep `private/` and `runs/` local. This project has not been validated for clinical decisions.
+The public checks cover [aggregate results](docs/RESULTS.md) and synthetic runs. Full replay depends on controlled cohort data, aligned MRI features and the matching graph snapshot. Earlier holdouts were included in the five-fold rotations. This is an exploratory course project with no independent clinical validation. [Limitations](docs/LIMITATIONS.md) · [Change history](CHANGELOG.md)
 
-See [data access and attribution](docs/DATA.md) and [sources and scope](docs/METHODS.md#sources-and-scope). Third-party data, models and code remain subject to their original terms. No blanket redistribution license is asserted here.
+## Citation
+
+Cite the software and record the commit used. [CITATION.cff](CITATION.cff)
+
+```bibtex
+@misc{tan_tracekg,
+  author = {Tan, Xin Kai},
+  title = {{TRACE-KG}: Task-Oriented Refinement and Adaptive Contextual Encoding of Medical Knowledge Graphs for Multimodal Cognitive Impairment Classification},
+  howpublished = {Research software},
+  url = {https://github.com/TAN-XINKAI/TRACE-KG}
+}
+```
+
+## Acknowledgements
+
+We thank the ADNI, AIBL and NACC participants and teams, and the developers of PrimeKG, DemRKG, GraphCare and TabICL. See [data providers](docs/DATA.md) and [method sources](docs/METHODS.md#sources-and-scope) for attribution and access. No blanket reuse license is asserted. Research use only.

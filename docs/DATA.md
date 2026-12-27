@@ -12,7 +12,7 @@
 | AIBL | [AIBL Collaboration](https://aibl.org.au/collaboration/) | External researchers can submit an Expression of Interest. Check that the specific extract contains matched MRI, age, sex, APOE, MMSE, CDR and immediate and delayed recall. The subset shared via ADNI may differ. |
 | NACC | [NACC Data Front Door](https://www.naccdata.org/data-front-door) | Request the Uniform Data Set and linked MRI plus visit, diagnosis and imaging linkage information. Check the form versions used by the extract. |
 | PrimeKG | [Harvard Dataverse](https://doi.org/10.7910/DVN/IXA7BM) · [maintainers](https://github.com/mims-harvard/PrimeKG) | Retrieve the directed graph CSV with entity names and relation labels. Save the version and checksum. |
-| DemRKG | [Upstream project recorded by the course](https://github.com/GoqiTea018/DemRKG-model) | Obtain the matching clinicalKG export from its custodian. Repository access may be restricted. The course used cohort seed lists ending in `_Seed_DementiaHKG.csv` and cohort-specific graphs. The effective anchor lists and rule settings are in [configs](../configs). |
+| DemRKG | Upstream project recorded by the course (`GoqiTea018/DemRKG-model`) | Obtain the matching clinicalKG export from its custodian. Repository access may be restricted. The course used cohort seed lists ending in `_Seed_DementiaHKG.csv` and cohort-specific graphs. The effective anchor lists and rule settings are in [configs](../configs). |
 
 Follow each provider's data use, attribution, access and publication terms. A grant of access to one cohort does not grant access to another. The repository includes no participant files, subject crosswalk, institutional credentials, image features or pretrained weights.
 
