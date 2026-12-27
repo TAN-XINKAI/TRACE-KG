@@ -1,0 +1,884 @@
+{
+  "cohort": "NACC",
+  "ehr_width": 53,
+  "replacements": {
+    "female": "0",
+    "male": "1",
+    "whi": "0",
+    "blk": "1",
+    "": "0",
+    "ind": "3",
+    "ans": "4",
+    "no": "0",
+    "yes": "1",
+    "haw": "3"
+  },
+  "fields": [
+    {
+      "name": "age",
+      "type": "continuous",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "gender",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "education",
+      "type": "continuous",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "hispanic",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "race",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_PRIMLANG",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_HANDED",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_LIVSIT",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_INDEPEND",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_RESIDENC",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_MARISTAT",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_INRELTO",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_NACCFAM",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_NACCNREX",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_CVHATT",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_CVAFIB",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_CVANGIO",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_CVBYPASS",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_CVPACE",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_CVPACDEF",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_CVCHF",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_CVOTHR",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_CBSTROKE",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_CBTIA",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_SEIZURES",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_TBI",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_TBIBRIEF",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_TBIEXTEN",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_TBIWOLOS",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_TRAUMBRF",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_TRAUMEXT",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_TRAUMCHR",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_HYPERTEN",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_HYPERCHO",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_DIABETES",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_B12DEF",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_THYROID",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_INCONTU",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_INCONTF",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_DEP2YRS",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_DEPOTHR",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_PSYCDIS",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_NPSYDEV",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_OCD",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_ANXIETY",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_SCHIZ",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_BIPOLAR",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_PTSD",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_ALCOHOL",
+      "type": "categorical",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_TOBAC100",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "his_SMOKYRS",
+      "type": "continuous",
+      "explicit_missing_codes": {
+        "99": "unknown_code"
+      }
+    },
+    {
+      "name": "his_PACKSPER",
+      "type": "ordered_category",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "his_ABUSOTHR",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "apoe",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "boston",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "digitB",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "digitBL",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "digitF",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "digitFL",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "animal",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "Fwords",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "gds",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "88": "unable_to_rate_or_not_completed"
+      }
+    },
+    {
+      "name": "lm_imm",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "lm_del",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "lm_memtime",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "craft_imm",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "craft_del",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "mint",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "numberB",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "numberBL",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "numberF",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "numberFL",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "trailA",
+      "type": "continuous",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "trailB",
+      "type": "continuous",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "npiq_DEL",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_HALL",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_AGIT",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_DEPD",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_ANX",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_ELAT",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_APA",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_DISN",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_IRR",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_MOT",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_NITE",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "npiq_APP",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_BILLS",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_TAXES",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_SHOPPING",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_GAMES",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_STOVE",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_MEALPREP",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_EVENTS",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_PAYATTN",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_REMDATES",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    },
+    {
+      "name": "faq_TRAVEL",
+      "type": "ordered_score",
+      "explicit_missing_codes": {
+        "8": "not_applicable_or_confirmed_skip",
+        "9": "unknown_code"
+      }
+    }
+  ],
+  "anchors": [
+    "APOE",
+    "APP",
+    "Agitation",
+    "Alcoholism",
+    "Alzheimer disease",
+    "Anxiety",
+    "Apathy",
+    "Aphasia",
+    "Cognitive impairment",
+    "Delusions",
+    "Dementia",
+    "Depressivity",
+    "Disinhibition",
+    "Euphoria",
+    "Hallucinations",
+    "Hypercholesterolemia",
+    "Impaired executive functioning",
+    "Irritability",
+    "MAPT",
+    "Memory impairment",
+    "PSEN1",
+    "PSEN2",
+    "Poor appetite",
+    "Restlessness",
+    "Seizure",
+    "Short attention span",
+    "Sleep disturbance",
+    "TREM2",
+    "atrial fibrillation (disease)",
+    "bipolar disorder",
+    "cerebral infarction",
+    "heart failure",
+    "hypertension",
+    "hypothyroidism",
+    "mental disorder",
+    "myocardial infarction",
+    "obsessive-compulsive disorder",
+    "post-traumatic stress disorder",
+    "schizophrenia",
+    "transient ischemic attack (disease)",
+    "type 2 diabetes mellitus",
+    "vitamin B12 deficiency"
+  ],
+  "rules": [
+    {
+      "field": "npiq_DEL",
+      "entity": "Delusions"
+    },
+    {
+      "field": "npiq_HALL",
+      "entity": "Hallucinations"
+    },
+    {
+      "field": "npiq_AGIT",
+      "entity": "Agitation"
+    },
+    {
+      "field": "npiq_DEPD",
+      "entity": "Depressivity"
+    },
+    {
+      "field": "npiq_ANX",
+      "entity": "Anxiety"
+    },
+    {
+      "field": "npiq_ELAT",
+      "entity": "Euphoria"
+    },
+    {
+      "field": "npiq_APA",
+      "entity": "Apathy"
+    },
+    {
+      "field": "npiq_DISN",
+      "entity": "Disinhibition"
+    },
+    {
+      "field": "npiq_IRR",
+      "entity": "Irritability"
+    },
+    {
+      "field": "npiq_MOT",
+      "entity": "Restlessness"
+    },
+    {
+      "field": "npiq_NITE",
+      "entity": "Sleep disturbance"
+    },
+    {
+      "field": "npiq_APP",
+      "entity": "Poor appetite"
+    },
+    {
+      "field": "lm_imm",
+      "entity": "Memory impairment"
+    },
+    {
+      "field": "lm_del",
+      "entity": "Memory impairment"
+    },
+    {
+      "field": "craft_imm",
+      "entity": "Memory impairment"
+    },
+    {
+      "field": "craft_del",
+      "entity": "Memory impairment"
+    },
+    {
+      "field": "boston",
+      "entity": "Aphasia"
+    },
+    {
+      "field": "mint",
+      "entity": "Aphasia"
+    },
+    {
+      "field": "animal",
+      "entity": "Aphasia"
+    },
+    {
+      "field": "Fwords",
+      "entity": "Aphasia"
+    },
+    {
+      "field": "trailA",
+      "entity": "Impaired executive functioning"
+    },
+    {
+      "field": "trailB",
+      "entity": "Impaired executive functioning"
+    },
+    {
+      "field": "digitB",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "digitBL",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "digitF",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "digitFL",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "numberB",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "numberBL",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "numberF",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "numberFL",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "faq_BILLS",
+      "entity": "Impaired executive functioning"
+    },
+    {
+      "field": "faq_TAXES",
+      "entity": "Impaired executive functioning"
+    },
+    {
+      "field": "faq_SHOPPING",
+      "entity": "Memory impairment"
+    },
+    {
+      "field": "faq_REMDATES",
+      "entity": "Memory impairment"
+    },
+    {
+      "field": "faq_GAMES",
+      "entity": "Impaired executive functioning"
+    },
+    {
+      "field": "faq_STOVE",
+      "entity": "Memory impairment"
+    },
+    {
+      "field": "faq_MEALPREP",
+      "entity": "Impaired executive functioning"
+    },
+    {
+      "field": "faq_EVENTS",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "faq_PAYATTN",
+      "entity": "Short attention span"
+    },
+    {
+      "field": "faq_TRAVEL",
+      "entity": "Impaired executive functioning"
+    },
+    {
+      "field": "gds",
+      "entity": "Depressivity"
+    },
+    {
+      "field": "his_CVHATT",
+      "entity": "myocardial infarction"
+    },
+    {
+      "field": "his_CVAFIB",
+      "entity": "atrial fibrillation (disease)"
+    },
+    {
+      "field": "his_CVCHF",
+      "entity": "heart failure"
+    },
+    {
+      "field": "his_CBSTROKE",
+      "entity": "cerebral infarction"
+    },
+    {
+      "field": "his_CBTIA",
+      "entity": "transient ischemic attack (disease)"
+    },
+    {
+      "field": "his_SEIZURES",
+      "entity": "Seizure"
+    },
+    {
+      "field": "his_HYPERTEN",
+      "entity": "hypertension"
+    },
+    {
+      "field": "his_HYPERCHO",
+      "entity": "Hypercholesterolemia"
+    },
+    {
+      "field": "his_DIABETES",
+      "entity": "type 2 diabetes mellitus"
+    },
+    {
+      "field": "his_THYROID",
+      "entity": "hypothyroidism"
+    },
+    {
+      "field": "his_B12DEF",
+      "entity": "vitamin B12 deficiency"
+    },
+    {
+      "field": "his_PSYCDIS",
+      "entity": "mental disorder"
+    },
+    {
+      "field": "his_OCD",
+      "entity": "obsessive-compulsive disorder"
+    },
+    {
+      "field": "his_ANXIETY",
+      "entity": "Anxiety"
+    },
+    {
+      "field": "his_SCHIZ",
+      "entity": "schizophrenia"
+    },
+    {
+      "field": "his_BIPOLAR",
+      "entity": "bipolar disorder"
+    },
+    {
+      "field": "his_PTSD",
+      "entity": "post-traumatic stress disorder"
+    },
+    {
+      "field": "his_ALCOHOL",
+      "entity": "Alcoholism"
+    },
+    {
+      "field": "his_DEP2YRS",
+      "entity": "Depressivity"
+    },
+    {
+      "field": "his_DEPOTHR",
+      "entity": "Depressivity"
+    }
+  ]
+}

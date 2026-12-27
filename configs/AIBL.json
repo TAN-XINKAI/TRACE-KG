@@ -1,0 +1,90 @@
+{
+  "cohort": "AIBL",
+  "ehr_width": 2,
+  "replacements": {
+    "female": "0",
+    "male": "1",
+    "whi": "0",
+    "blk": "1",
+    "": "0",
+    "no": "0",
+    "yes": "1",
+    "ans": "2",
+    "haw": "3",
+    "ind": "4",
+    "bl": "1"
+  },
+  "fields": [
+    {
+      "name": "age",
+      "type": "continuous",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "gender",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "apoe",
+      "type": "categorical",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "mmse",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "cdr",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "lm_imm",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    },
+    {
+      "name": "lm_del",
+      "type": "ordered_score",
+      "explicit_missing_codes": {}
+    }
+  ],
+  "anchors": [
+    "APOE",
+    "APP",
+    "Alzheimer disease",
+    "Cognitive impairment",
+    "Dementia",
+    "GFAP",
+    "MAPT",
+    "Memory impairment",
+    "NEFL",
+    "PSEN1",
+    "PSEN2",
+    "TREM2"
+  ],
+  "rules": [
+    {
+      "field": "mmse",
+      "entity": "Cognitive impairment"
+    },
+    {
+      "field": "cdr",
+      "entity": "Dementia"
+    },
+    {
+      "field": "lm_imm",
+      "entity": "Memory impairment"
+    },
+    {
+      "field": "lm_del",
+      "entity": "Memory impairment"
+    },
+    {
+      "field": "apoe",
+      "entity": "APOE"
+    }
+  ]
+}
