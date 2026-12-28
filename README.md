@@ -29,7 +29,7 @@ TRACE-KG studies both questions in three cohorts. It combines clinical history, 
 | **−0.45 to +0.20 pp** accuracy change | Same reader, independent DistMult fits on compact and complete task neighborhoods. |
 | **59.51% / 66.23% / 76.64%** of pairs differed | For pairs with identical nonempty trigger sets, [at least one of five groups](docs/ABLATIONS.md#retrieval-audit) differed (ADNI / AIBL / NACC). |
 | **+1.79 / +0.52 / +0.13 pp** accuracy change | Compared with fixed PrimeKG triggers on ADNI / AIBL / NACC. None passed the three-cohort Holm correction. |
-| **+4.21 pp** MCI recall on NACC | More correct MCI decisions were largely offset by fewer correct decisions in the other classes. [Class analysis](docs/RESULTS.md#class-level-analysis) |
+| **+4.21 pp** MCI recall on NACC | Post hoc, vs. fixed PrimeKG triggers (Holm-adjusted *p* < 0.001). The gain was +1.10 pp vs. projection alone (*p* = 0.178, adjusted). [Class analysis](docs/RESULTS.md#class-level-analysis) |
 
 Differences use unrounded means. One pp is one percentage point. [Storage](results/cache.csv) · [Paired tests](results/paired.csv)
 

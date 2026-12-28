@@ -45,7 +45,13 @@ The [original graphics](../scripts/figures.py) include the banner, workflow, com
 
 模型内的差异与跨种子的稳定性需要分开评估。具体医学实体的权重不代表临床诊断。
 
-## 04　横向方法与图谱迁移
+## 04　轻度认知障碍识别与各类别判对次数
+
+![MCI 召回率与 NACC 正确预测次数的净变化](../assets/mci-recall.png)
+
+与 PrimeKG 固定触发相比，NACC 的 MCI 召回率在事后分析中提高 4.21 个百分点。右图累计 3,701 条记录在三个种子下的 11,103 次预测，正常认知少判对 94 次，MCI 多判对 111 次，痴呆少判对 3 次，合计净增 14 次。[不同对照下的召回率](RESULTS.md#class-level-analysis) · [分组计数](../results/class_net.csv)
+
+## 05　横向方法与图谱迁移
 
 ![三种方法的分类指标](../assets/radar.png)
 ![保留完整目标输入的图谱迁移](../assets/migrate.png)

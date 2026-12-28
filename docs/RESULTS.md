@@ -39,6 +39,21 @@ Changes in correct predictions relative to PrimeKG triggers across three seeds:
 
 MCI F1 rose in all three cohorts. AIBL MCI recall fell from 78.29% to 75.97%. The 14 net additional correct decisions in NACC are over 11,103 predictions of 3,701 records.
 
+### NACC recall under different controls
+
+Among 879 MCI records, TRACE-KG reached **57.38% recall**. We compared the same participants across methods and kept each participant’s three predictions together. This class-level analysis was post hoc.
+
+| Comparator | MCI recall | TRACE-KG minus comparator (pp) | 95% interval (pp) | Holm-adjusted *p* |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed triggers on PrimeKG | 53.17% | +4.21 | [+2.58, +5.95] | < 0.001 |
+| Fixed triggers on the same refined graph | 52.10% | +5.27 | [+3.64, +6.94] | < 0.001 |
+| ACE on the complete task neighborhood | 56.88% | +0.49 | [-0.61, +1.59] | 1.000 |
+| Clinical query projected without a graph | 56.28% | +1.10 | [+0.00, +2.20] | 0.178 |
+
+The same-graph comparison changes the clinical encoder, candidate scope and reader together. With the clinical query held constant, evidence for an independent graph benefit remains inconclusive. Against the PrimeKG trigger baseline, normal-class recall fell from 91.61% to 90.12% and MCI precision fell from 62.12% to 61.35%.
+
+Intervals are marginal bootstrap intervals. Each trigger control and the projection control used a separate three-cohort correction. The complete-neighborhood test shares six comparisons with the random control. See the [protocol](REPLAY.md) and [paired results](../results/paired.csv).
+
 ## Evidence
 
 [All scores](../results/main.csv) · [Seeds](../results/seeds.csv) · [Folds](../results/folds.csv) · [Paired tests and interval estimates](../results/paired.csv) · [Class counts](../results/class_net.csv)
