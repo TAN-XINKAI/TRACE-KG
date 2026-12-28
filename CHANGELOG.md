@@ -1,8 +1,13 @@
-# Change history
+# Changelog
+
+## Locally trained task graphs
+
+The main reader now uses a fresh DistMult fit per graph and seed. Updated the budget, transfer, retrieval and classification evidence. [Protocol](docs/REPLAY.md) · [Previous version](https://github.com/TAN-XINKAI/TRACE-KG/tree/01e913cbd2b10f7e895684cb058949b1c218cd94).
+
 
 ## Unreleased
 
-- Added the [three-draw structural comparison](docs/RESULTS.md#neighborhood-fidelity) and [AIBL same-trigger analysis](docs/ABLATIONS.md#how-many-entity-sets-share-the-same-triggers) from the full five-fold study. These summaries use existing results. Model code, weights, splits and classification metrics are unchanged.
+- Added the [three-draw structural comparison](results/refinement_audit.csv) and [AIBL same-trigger analysis](results/legacy/aibl_entity_sets.csv) from the full five-fold study. These summaries use existing results. Model code, weights, splits and classification metrics are unchanged.
 
 - Reorganized the English and Chinese overviews around graph size, patient-specific retrieval and downstream evaluation.
 - Added plots for class counts, budget sensitivity and a synthetic forward pass, with [generation instructions](docs/GALLERY.md).

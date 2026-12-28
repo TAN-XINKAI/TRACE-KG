@@ -1,9 +1,7 @@
-# Draft notes for v1.0.0
+# Local embeddings release
 
-Proposed scope for a future software release. This draft does not establish a tag, publication or license.
+The current default T5 learns new embeddings on the retained edges. Use Frozen to recover the previous direct-vector path. Start from an empty predictions folder. An old file named T5 cannot be combined with a current local fit.
 
-- Multimodal classification with cohort-specific refinement and patient-adaptive retrieval.
-- Three cohorts, five folds, three seeds and ten main methods, with [aggregate results](RESULTS.md).
-- [Synthetic example](../README.md#quick-start), [data preparation](DATA.md), [replay instructions](REPLAY.md) and [scope of evidence](LIMITATIONS.md).
-
-No patient data, trained weights, private predictions or course submissions are distributed. Before tagging, confirm upstream redistribution terms, repository licensing and the intended software version.
+- Three cohorts, five folds, three seeds. See [results](RESULTS.md) for paired results and [methods](METHODS.md) for controls.
+- Released materials include source code, public concept names, aggregate summaries and illustrations. No patient rows, MRI files, graph snapshots, model weights, report or presentation are distributed.
+- [Historical tables](../results/legacy) preserve the previous diagnostics separately. Data-provider terms and the upstream code restrictions still apply.

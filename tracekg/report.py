@@ -7,9 +7,10 @@ import pandas as pd
 from .metrics import paired, holm
 from .prepare import COHORTS
 
-INTERNAL = ("hardprime", "Full", "Random", "C5", "X", "Swap")
+INTERNAL = ("hardprime", "Full", "Random", "C5", "X", "ShuffleLocal", "Frozen", "StaticLocal")
 EXTERNAL = ("BAT", "TabICLv2")
-MCI = ("hardprime", "Full", "C5")
+INTERNAL += ("D", "T1", "T10", "T25")
+FAMILIES = {"internal": INTERNAL, "external": EXTERNAL, "mci": INTERNAL, "external-mci": EXTERNAL}
 
 
 def load_votes(path, ds, arm, ref=None):
@@ -40,17 +41,16 @@ def load_votes(path, ds, arm, ref=None):
 
 
 def summarize(folder, family):
-    arms = {"internal": INTERNAL, "external": EXTERNAL, "mci": MCI}[family]
+    arms = FAMILIES[family]
     rows = []
-    rng = np.random.default_rng(2026)
     for ds in COHORTS:
         ref, v = load_votes(folder, ds, "T5")
-        mask = ref[:, 1] == 1 if family == "mci" else np.ones(len(v), dtype=bool)
+        mask = ref[:, 1] == 1 if family.endswith("mci") else np.ones(len(v), dtype=bool)
         for arm in arms:
             _, w = load_votes(folder, ds, arm, ref)
             left, right, a, b = ("X", "T5", w, v) if arm == "X" else ("T5", arm, v, w)
             diff = (a - b)[mask]
-            stats, _ = paired(diff, ref[mask, 1].astype(int), rng)
+            stats, _ = paired(diff, ref[mask, 1].astype(int), np.random.default_rng(2026))
             rows.append(
                 dict(
                     ds=ds,
@@ -63,9 +63,9 @@ def summarize(folder, family):
                     **stats,
                 )
             )
-    if family == "internal":
-        for arm in arms:
-            holm([r for r in rows if arm in (r["left"], r["right"])])
+    if not family.startswith("external"):
+        for group in [("Full", "Random"), *((k,) for k in arms if k not in ("Full", "Random"))]:
+            holm([r for r in rows if r["right"] in group or r["left"] in group])
     else:
         holm(rows)
     return pd.DataFrame(rows)
@@ -73,7 +73,7 @@ def summarize(folder, family):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("family", choices=("internal", "external", "mci"))
+    p.add_argument("family", choices=tuple(FAMILIES))
     p.add_argument("--folder", type=Path, default=Path("runs/main"))
     a = p.parse_args()
     print(summarize(a.folder, a.family).to_csv(index=False), end="")

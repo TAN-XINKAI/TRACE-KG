@@ -77,6 +77,8 @@ Repeat for AIBL (batch 16) and NACC (batch 4). Extraction reads the NIfTI voxel 
 
 Use one of these routes. Keep names, embedding rows and relation IDs from the same snapshot. Do not silently merge graph versions or reverse edges.
 
+The global snapshot guides edge selection. For T5 and Full the training command fits independent local embeddings once per seed. Supply the snapshot even when using these local fits.
+
 **Replay.** Put `entities.json` (name → zero-based contiguous ID), `embeddings.npy` (N × 128), and either `triples.npy` (head ID, relation ID, tail ID) or `kg.csv` (`x_name,relation,y_name`) in `private/prime/`. Indexed triples take precedence. The recorded snapshot had 129,262 name IDs, 30 relation labels and 8,100,498 directed rows. Its graph SHA-256 was `0a5a010fcd88dcec572a573d98c26c1c244a11567092b6161d3ded611cfb5c69`.
 
 **Rebuild.** Start with a fresh `private/prime/` containing only `kg.csv`. This command is an optional, expensive retraining route. It is not part of the demo.

@@ -16,7 +16,7 @@ def read(name):
 m = {(r["ds"], r["arm"]): r for r in read("main")}
 s = read("seeds")
 folds = read("folds")
-assert len(m) == 30 and len(s) == 90 and len(folds) == 450
+assert len(m) == 51 and len(s) == 153 and len(folds) == 765
 for (ds, arm), r in m.items():
     rows = [v for v in s if (v["ds"], v["arm"]) == (ds, arm)]
     assert sorted(int(v["seed"]) for v in rows) == [11, 23, 37]
@@ -29,31 +29,20 @@ for (ds, arm), r in m.items():
             sum(int(x["n"]) * float(x["acc"]) for x in f) / int(r["n"]), float(v["acc"])
         )
 for x in read("paired"):
-    ds = x["ds"]
-    assert isclose(
-        float(m[ds, "T5"]["acc"]) - float(m[ds, x["contrast"][3:]]["acc"]),
-        float(x["delta"]),
-    )
+    ds, metric = x["ds"], x["metric"]
+    diff = float(m[ds, x["left"]][metric]) - float(m[ds, x["right"]][metric])
+    assert isclose(diff, float(x["delta_pp"]), abs_tol=1e-8)
+    assert sum(int(x[k]) for k in ("wins", "ties", "losses")) == int(x["n"])
+    assert float(x["p"]) <= float(x["p_holm"]) <= 1
 for ds, count in [("ADNI", 433), ("AIBL", 231), ("NACC", 686)]:
     b = next(x for x in read("study_banks") if x["ds"] == ds and x["arm"] == "T5")
     assert int(b["retained"]) == count
     print(ds, "edges", count, "accuracy", round(float(m[ds, "T5"]["acc"]), 2))
-print("PASS | 30 means, 90 seed-level and 450 fold-level rows. No patient data needed.")
+print("PASS | 51 means, 153 seed-level and 765 fold-level rows. No patient data needed.")
 
 for (ds, arm), row in m.items():
     values = [float(x["acc"]) for x in s if (x["ds"], x["arm"]) == (ds, arm)]
     assert isclose(stdev(values), float(row["acc_sd"]), abs_tol=1e-8)
-
-scores = {(r["ds"], r["arm"]): float(r["acc"]) for r in read("study_results")
-          if r["split"] == "cv"}
-scores.update({k: float(r["acc"]) for k, r in m.items()})
-contrasts = read("verified_contrasts")
-assert len(contrasts) == 24
-for r in contrasts:
-    ds = r["ds"]
-    delta = scores[ds, r["left"]] - scores[ds, r["right"]]
-    assert isclose(delta, float(r["delta_pp"]), abs_tol=1e-8)
-    assert sum(int(r[k]) for k in ("wins", "ties", "losses")) == int(m[ds, "T5"]["n"])
 
 cohorts = {r["ds"]: r for r in read("study_cohorts")}
 assert sum(int(r["total"]) for r in cohorts.values()) == 4869
@@ -87,7 +76,7 @@ for arm in ("hardprime", "T5", "C5"):
         if (v["ds"], v["arm"]) == ("AIBL", arm):
             correct = sum(int(r["correct" + v["seed"]]) for r in pair)
             assert isclose(correct * 100 / int(cohorts["AIBL"]["total"]), float(v["acc"]))
-print("PASS | Seed SDs, 24 paired contrasts, cohort totals and AIBL strata.")
+
 
 # The report rounds the three-draw structural summary to three decimals.
 audit = read("refinement_audit")
@@ -102,17 +91,13 @@ for r in audit:
         assert isclose(float(r["refined_" + label]), float(b[key]), abs_tol=0.0005)
 assert sum(int(r["cosine_wins"]) for r in audit) == 82
 
-cases = read("aibl_entity_sets")
-assert len(cases) == 15
-counts = []
-for fold in range(1, 6):
-    block = [r for r in cases if int(r["fold"]) == fold]
-    assert sorted(int(r["seed"]) for r in block) == [11, 23, 37]
-    assert len({r["records"] for r in block}) == 1
-    counts.append(int(block[0]["records"]))
-    for r in block:
-        assert 1 <= int(r["distinct_sets_after_filter"]) <= int(r["distinct_sets"]) <= counts[-1]
-assert sum(counts) == 69 and (min(counts), max(counts)) == (11, 17)
-sizes = [int(r["distinct_sets"]) for r in cases]
-assert (min(sizes), median(sizes), max(sizes)) == (3, 5, 8)
-print("PASS | Structural summary and AIBL entity-set counts.")
+
+for row in coverage:
+    ds = row["cohort"]
+    matches = [q for q in read("local_scope") if q["ds"] == ds and q["arm"] == "T5"]
+    assert len(matches) == 1
+    b = next(q for q in read("study_banks") if q["ds"] == ds and q["arm"] == "T5")
+    assert matches[0]["edges"] == b["retained"] and matches[0]["groups"] == b["groups"]
+    expected = {"ADNI": 59.51, "AIBL": 66.23, "NACC": 76.64}
+    assert round(100 * int(row["group_diffs"]) / int(row["pairs"]), 2) == expected[ds]
+print("PASS | Local fits, paired contrasts, cohort totals and retrieval counts.")

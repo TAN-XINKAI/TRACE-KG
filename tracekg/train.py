@@ -22,6 +22,9 @@ from .prepare import COHORTS
 
 ARMS = (
     "T5",
+    "Frozen",
+    "StaticLocal",
+    "ShuffleLocal",
     "Full",
     "C5",
     "A",
@@ -158,10 +161,35 @@ def fit(ds, k, g, data, seed, epochs=24, collect=None):
     return p, sum(x.numel() for x in net.parameters())
 
 
+def seed_graph(raw, arm, seed):
+    """Fit once per graph and seed, outside patient CV. Other arms keep legacy behavior."""
+    if arm not in {"T5", "T1", "T10", "T25", "Full", "D", "Random", "X",
+                   "StaticLocal", "ShuffleLocal"}:
+        return raw
+    from .subgraph import fit_bank
+
+    bank = fit_bank(raw, seed)
+    if arm == "ShuffleLocal":
+        from .controls import permutation
+
+        bank["sources"] = bank["sources"][permutation(raw, 42630)]
+    if arm == "StaticLocal":
+        v = raw["hardprime"]
+        norm = np.linalg.norm(v, axis=1, keepdims=True)
+        index = (v / norm @ raw["prime"].T).argmax(1)
+        e = bank["edges"][:, 2]
+        u = bank["prime"][index] + 0.25 * np.stack(
+            [bank["sources"][e == i].mean(0) for i in raw["pool"][index]]
+        )
+        bank["hardprime"] = (u / np.linalg.norm(u, axis=1, keepdims=True) * norm).astype("f4")
+    return bank
+
+
 def run(root, out, ds, k, seeds, folds, epochs):
-    g = graph_for(root, ds, k)
+    raw = graph_for(root, ds, k)
     out.mkdir(exist_ok=True, parents=True)
     for seed in seeds:
+        g = seed_graph(raw, k, seed)
         if k == "BAT":
             g["relation"] = np.load(root / ds / f"relations_{seed}.npy")
         for f in folds:
@@ -180,7 +208,7 @@ def run(root, out, ds, k, seeds, folds, epochs):
                     data, root, seed, 1 if (ds, seed, f) == ("NACC", 37, 5) else 2
                 )
             else:
-                p, count = fit(ds, k, g, data, seed, epochs)
+                p, count = fit(ds, "static" if k == "StaticLocal" else k, g, data, seed, epochs)
             np.testing.assert_allclose(p.sum(1), 1, atol=1e-5)
             np.savez_compressed(
                 path,

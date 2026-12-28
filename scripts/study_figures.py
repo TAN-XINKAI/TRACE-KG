@@ -93,7 +93,7 @@ def plot(lang, out, preview, toy):
                ncol=3, loc="lower center", frameon=False, handlelength=1)
     save("cohorts")
 
-    data = {(r["ds"], r["arm"]): r for r in rows("study_results") if r["split"] == "cv"}
+    data = {(r["ds"], r["arm"]): r for r in rows("main")}
     fig = new(12, 4.2, t("How much of each neighborhood is retained?", "局部入边预算与分类表现"),
               t("Nominal edge budget per anchor  •  Five retrieved groups at every budget  •  Mean score (%)",
                 "横轴为每个实体的入边预算，各预算均读取五组知识。纵轴为三个种子的平均得分（%）。"))

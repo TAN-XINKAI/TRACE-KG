@@ -79,7 +79,10 @@ def arrow(x, y, u, v, c=muted, lw=1.5):
 
 def save(name):
     fig.savefig(ASSETS / (name + ".png"), dpi=180)
-    fig.savefig(ASSETS / (name + ".svg"), metadata={"Date": None})
+    svg = ASSETS / (name + ".svg")
+    fig.savefig(svg, metadata={"Date": None})
+    lines = svg.read_text(encoding="utf8").splitlines()
+    svg.write_text("".join(line.rstrip() + "\n" for line in lines), encoding="utf8", newline="\n")
     plt.close(fig)
 
 
@@ -171,7 +174,7 @@ def method():
     label(32, 285, "Preserve neighborhood direction", 17)
     label(32, 310, "and relation-type frequencies.", 17)
     box(32, 344, 340, 56, "#eef5ff")
-    label(202, 372, "Shared entity–relation bank", 18, blue, True, "center")
+    label(202, 372, "Fit local DistMult from scratch", 18, blue, True, "center")
     arrow(375, 372, 429, 372, blue)
     box(431, 92, 338, 52, "#ecf7f5")
     label(600, 118, "Measurements + missingness", 17, teal, True, "center")

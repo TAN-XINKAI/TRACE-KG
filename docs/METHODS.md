@@ -22,14 +22,14 @@ The demo uses artificial AIBL-shaped records, fake embeddings and made-up edges.
 | `A` | Multimodal backbone, no knowledge branch | What happens without an additional branch? |
 | `hardprime` | Clinical triggers and PrimeKG embeddings | Original framework reference |
 | `harddem` | Same triggers, DemRKG embeddings | Alternate graph under fixed triggers |
-| `static` | Fixed triggers with the refined neighborhood folded into entity vectors | Can fixed triggers use the refined graph? |
+| `StaticLocal` | Fixed triggers with the refined neighborhood folded into entity vectors | Can fixed triggers use the refined graph? |
 | `C5` | Clinical query projected to five tokens without an external graph | Five-position control for external graph content |
 | `D` | Adaptive reader over DemRKG | Alternate graph with the new reader |
 | `Full` | Adaptive reader over all incoming task edges | Reference for the compression experiment |
 | `T5` | TRACE-KG with a 5% per-entity edge budget | Main system |
 | `T1 T10 T25` | Other per-entity budgets | Budget sensitivity |
 | `Random` | One random draw matching the 5% budget and protected internal edges | Direction and relation fidelity control |
-| `Swap` | Shuffled source control | Preserve relation and target-type strata |
+| `ShuffleLocal` | Shuffled source control | Preserve relation and target-type strata |
 | `L` | Field-mapped medical entities only | Remove additional core anchors |
 | `M1`, `M2`, `M3`, `M4`, `M5` | Five matched replacement pools | Replace additional core anchors while matching graph properties |
 | `X` | Union of the other cohorts' entity lists with neighborhoods rebuilt from the shared PrimeKG snapshot | Transfer the bank, train on the target cohort |
@@ -38,9 +38,11 @@ The demo uses artificial AIBL-shaped records, fake embeddings and made-up edges.
 
 The nominal 5% **edge** budget and the **five** retrieved groups are separate parameters. Full refers to the complete one-hop task neighborhood, not online attention over all 129,262 graph entries. X retains the target cohort's full input and training labels. It is not a zero-shot transfer of a classifier.
 
+The **Frozen** control reads the original global table on refined edges. Use the same seed for the graph fit and patient model. **StaticLocal** preserves the original rule slots and vector lengths, replacing directions with local anchor-plus-neighbor representations. The older static, Swap, L and M controls keep the historical global-vector protocol.
+
 ### Historical codes in the extended study table
 
-[Extended results](../results/study_results.csv) also include earlier diagnostics without a current training command. `E` reads pretrained entities in five positions. `L0` and `L05` use a uniform or square-root frequency prior, respectively. The single-vector variants `oneC`, `oneE`, `oneT5`, `oneFull` and `oneTriple` correspond to projection, entity, compact group, full group and individual triple representations. These codes are separate from the active `L` control.
+[Extended results](../results/legacy/study_results.csv) also include earlier diagnostics without a current training command. `E` reads pretrained entities in five positions. `L0` and `L05` use a uniform or square-root frequency prior, respectively. The single-vector variants `oneC`, `oneE`, `oneT5`, `oneFull` and `oneTriple` correspond to projection, entity, compact group, full group and individual triple representations. These codes are separate from the active `L` control.
 
 ## Main comparison
 
@@ -54,9 +56,9 @@ The following PowerShell commands reproduce the primary internal comparisons. Ea
 
 ```powershell
 foreach ($cohort in 'ADNI','AIBL','NACC') {
-    python -m tracekg.train $cohort --arms A hardprime static C5 Full T5 --out runs/internal
+    python -m tracekg.train $cohort --arms A hardprime StaticLocal C5 Full T5 --out runs/internal
 }
-python -m tracekg.evaluate --out runs/internal --arms T5 A hardprime static C5 Full
+python -m tracekg.evaluate --out runs/internal --arms T5 A hardprime StaticLocal C5 Full
 ```
 
 Optional graph and budget comparisons use a different output directory. The DemRKG commands require the additional files described in the [graph instructions](DATA.md). Remove `D harddem` from both commands if those inputs are unavailable. Run `graph` for all three PrimeKG banks before requesting `X`.
@@ -89,7 +91,7 @@ The six comparisons above form the external Holm family. Changing the cohorts or
 
 ## What the model computes
 
-1. **Refinement.** For each anchor with d incoming edges, retain ceil(0.05 d). Greedily minimize half the cosine distance between selected and full neighbor means plus total variation between their relation histograms. Prioritize internal edges within the same quota. Normalize embedding lengths to √128. Group by target anchor and relation. Each cached value is the anchor vector plus 0.25 times its group neighbor mean.
+1. **Refinement.** For each anchor with d incoming edges, retain ceil(0.05 d). Greedily minimize half the cosine distance between selected and full neighbor means plus total variation between their relation histograms. Prioritize internal edges within the same quota. Fit [DistMult](../tracekg/subgraph.py) from scratch for each graph and seed. Reuse it across the five folds. Normalize embedding lengths to √128. Group by target anchor and relation. Each cached value is the anchor vector plus 0.25 times its group neighbor mean.
 2. **Clinical context.** Encode field identity, value, missingness, piecewise features and smoothed class evidence. Inner partitions supply evidence for training rows. A second training-only cross-fit estimates intensity from an informative measurement. The patient's observed fields produce a 32-dimensional query and a null score.
 3. **Reading.** Compare the query with entity keys and a null option. Normalize group affinities within each entity, weighted by relation frequency. Rank by joint weight, keep five groups, rescale the selected vectors by reading mass and clinical intensity, and pass five 128-dimensional tokens to the backbone. Retrieval is restricted to project-defined candidates.
 4. **Classification.** History and assessment representations interact bidirectionally. MRI reads the fused clinical representation. The AIBL history stream bypasses direct knowledge injection. Non-tabular classifiers use 24 fixed epochs, Adam at 0.0003, cross-entropy and shuffled chunks of at most 256 records. Validation labels are never used to train the classifier or choose a checkpoint.
@@ -98,20 +100,7 @@ The six comparisons above form the external Holm family. Changing the cohorts or
 
 For each seed, concatenate out-of-fold predictions across the five disjoint validation partitions. Compute accuracy, macro F1, class recalls, one-vs-rest macro AUROC, MCI precision and MCI F1. Average the three seed-level scores. Averages of the 15 individual fold scores need not match. The old holdout was included in the five-fold pool, so these are internal, exploratory comparisons.
 
-The evaluator uses the difference in correct predictions per record over three seeds, stratifies 5,000 bootstrap resamples by true class and computes a two-sided paired sign-flip test by exact convolution. All seeds for one record move together. Holm adjustment covers all requested T5 contrasts in the evaluation. There is no independent external test of clinical deployment.
-
-| Files in [results](../results) | Contents |
-|---|---|
-| `main.csv`, `seeds.csv`, `folds.csv` | Ten methods across three cohorts, 90 seed rows and 450 fold rows |
-| `paired.csv`, `class_net.csv` | External paired comparisons and class-level changes |
-| `study_splits.csv`, `study_cohorts.csv` | Archived cohort counts and validation assignments in aggregate |
-| `study_banks.csv`, `study_overlap15.csv` | Retention, group statistics and transferred bank overlap |
-| `study_results.csv`, `study_tests.csv` | Broader archived ablations, including historical variants beyond the public CLI |
-| `bench_cpu.csv`, `bench_cuda.csv`, `times.csv` | Archived local measurements. Device, phase and batch size matter. Parameter counts exclude external graph arrays and the standalone MRI extractor. |
-
-**Release checks.** The course-table importer matched the aligned clinical columns and labels for all 4,869 records. The local packaging audit compared 15 reconstructed fold arrays against the course archive using approved class tables and stored MRI features. CPU replays at seed 11, fold one matched archived probabilities for T5 on three cohorts and nine additional AIBL controls (Full, C5, hardprime, A, static, D, harddem, X and BAT). The indexed incoming edges matched for all three cohorts. The AIBL seed 11 BAT relation fit matched its stored CUDA table. A subsequent CPU replay on the prepared inputs reproduced all 45 T5 probability arrays exactly (three cohorts, five folds, three seeds). These checks do not certify a fresh raw imaging reconstruction, full DistMult retraining, TabICLv2 weight availability or all 450 training runs.
-
-For paper-specific families and sensitivity controls, use [the table replay commands](REPLAY.md). The generic evaluator pools all requested tests, so its adjusted probabilities depend on the invocation.
+Use [replay commands](REPLAY.md) for paired tests with the original correction families. The generic evaluator corrects over the contrasts supplied in a single invocation. The [verification script](../scripts/verify_results.py) checks public arithmetic. A raw-data reconstruction also requires the aligned graph snapshot and authorized feature caches.
 
 ## Sources and scope
 

@@ -21,7 +21,7 @@ s(h,r,t)&=\sum_{j=1}^{128} e_{hj}r_j e_{tj} \\
 \end{aligned}
 ```
 
-The score is symmetric in head and tail for a given relation. Direction enters explicitly through the incoming-edge index. [Graph preparation](../tracekg/graph.py) matches the DemRKG-derived anchor names in [cohort configurations](../configs) against the indexed snapshot. The pretrained graph vectors are fixed during classifier training. Relation labels group edges. ACE does not look up a trainable DistMult relation embedding per visit.
+The score is symmetric in head and tail for a given relation. Direction enters explicitly through the incoming-edge index. [Graph preparation](../tracekg/graph.py) matches the DemRKG-derived anchor names in [cohort configurations](../configs) against the indexed snapshot. The global snapshot supplies the selection coordinates. A second entity table is fitted after the edge set is fixed. Relation labels group edges. ACE does not look up a trainable DistMult relation embedding per visit.
 
 ## Task-oriented refinement
 
@@ -36,6 +36,10 @@ Let $E_i$ contain all directed rows ending at anchor $i$. With nominal fraction 
 The first term penalizes a change in neighborhood direction. Scaling sums to means would give the same cosine. The second term is total variation between the relation distributions. Neither component uses patient labels.
 
 After greedy selection, edges whose source is also a candidate anchor receive priority. The code takes selected internal edges, remaining internal edges in index order, then remaining selected edges, deduplicating row indices and truncating at the quota. This protection can change the greedy subset.
+
+### Local DistMult
+
+[Local training](../tracekg/subgraph.py) starts with independent Xavier-uniform entity and relation parameters. Keep only endpoints of the retained triples. For 100 full-batch steps use Adam (0.005), eight corrupted tails per edge and the margin loss above. Reject the head and known positive tails for that head–relation pair in the retained graph. Rescale fitted entity vectors to length $\sqrt{128}$ and freeze them. Relation vectors participate in training, while inference uses type IDs to group neighbors. Global information still affects edge membership.
 
 For each retained anchor–relation group $g$ belonging to $i$, store its mean source vector $\mu_g$, frequency $\pi_g$ within the anchor, membership indicator, and value $v_g=z_i+0.25\mu_g$. The forward cache holds two 128-vectors, one scalar and $A$ membership entries per group, all float32. For $M$ groups this costs $4M(257+A)$ bytes, excluding the anchor table and temporary activations.
 

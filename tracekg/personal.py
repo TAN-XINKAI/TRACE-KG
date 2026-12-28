@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from collections import Counter
 import numpy as np
-from .train import fit, graph_for, COHORTS
+from .train import fit, graph_for, seed_graph, COHORTS
 
 
 def compare(hits, groups):
@@ -27,7 +27,9 @@ def compare(hits, groups):
 
 
 def replay(root, ds):
-    g = graph_for(root, ds, "T5")
+    raw = graph_for(root, ds, "T5")
+    banks = {s: seed_graph(raw, "T5", s) for s in (11, 23, 37)}
+    g = banks[11]
     totals = np.zeros(2, int)
     for f in range(1, 6):
         with np.load(root / ds / f"fold{f}.npz") as z:
@@ -35,7 +37,7 @@ def replay(root, ds):
         n = int(data["n"])
         for seed in (11, 23, 37):
             collect = []
-            fit(ds, "T5", g, data, seed, collect=collect)
+            fit(ds, "T5", banks[seed], data, seed, collect=collect)
             totals += compare(data["hard"][n:], np.vstack(collect))
     print(ds, "pairs x seeds", totals[0], "different", totals[1])
 

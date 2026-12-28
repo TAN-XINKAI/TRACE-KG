@@ -14,7 +14,7 @@ TAN XIN KAI · [English](README.md) · [简体中文](README.zh-CN.md) · [Docum
 
 TRACE-KG studies both questions in three cohorts. It combines clinical history, cognitive and functional measurements, and MRI features to classify a single visit.
 
-1. **Task-oriented refinement (TOR)** builds a shared bank for each cohort. It selects incoming edges for each medical anchor to preserve neighborhood direction and relation frequencies.
+1. **Task-oriented refinement (TOR)** builds a shared bank for each cohort. Full-graph vectors guide edge selection. A fresh DistMult fit on the retained edges supplies the frozen entity table for retrieval.
 2. **Adaptive contextual encoding (ACE)** turns observed fields into one query. It scores anchors and their relation groups, then passes five weighted vectors to the multimodal classifier.
 
 ![Offline selection, online retrieval and multimodal prediction](assets/architecture.png)
@@ -25,13 +25,13 @@ TRACE-KG studies both questions in three cohorts. It combines clinical history, 
 
 | Across 4,869 records | What the comparison shows |
 |---|---|
-| **5.12–5.17%** of local incoming edges retained | The forward cache for relation groups shrank **32.6–36.9%**. The pretrained entity table is counted separately. |
-| **−0.61 to +0.13 pp** accuracy change | Same reader, compact bank versus the full task neighborhood. |
-| **54.36% / 79.87% / 76.76%** of pairs differed | For pairs with identical nonempty trigger sets, [at least one of five groups](docs/ABLATIONS.md#retrieval-audit) differed (ADNI / AIBL / NACC). |
-| **+1.99 / +1.23 / +0.04 pp** accuracy change | Compared with fixed PrimeKG triggers on ADNI / AIBL / NACC. None passed the three-cohort Holm correction. |
-| **+4.06 pp** MCI recall on NACC | More correct MCI decisions were largely offset by fewer correct decisions in the other classes. [Class analysis](docs/RESULTS.md#class-level-analysis) |
+| **5.12–5.17%** of local incoming edges retained | The forward cache for relation groups shrank **32.6–36.9%**. The local entity table is counted separately. |
+| **−0.45 to +0.20 pp** accuracy change | Same reader, independent DistMult fits on compact and complete task neighborhoods. |
+| **59.51% / 66.23% / 76.64%** of pairs differed | For pairs with identical nonempty trigger sets, [at least one of five groups](docs/ABLATIONS.md#retrieval-audit) differed (ADNI / AIBL / NACC). |
+| **+1.79 / +0.52 / +0.13 pp** accuracy change | Compared with fixed PrimeKG triggers on ADNI / AIBL / NACC. None passed the three-cohort Holm correction. |
+| **+4.21 pp** MCI recall on NACC | More correct MCI decisions were largely offset by fewer correct decisions in the other classes. [Class analysis](docs/RESULTS.md#class-level-analysis) |
 
-Differences use unrounded means. One pp is one percentage point. [Storage](results/cache.csv) · [Paired tests](results/verified_contrasts.csv)
+Differences use unrounded means. One pp is one percentage point. [Storage](results/cache.csv) · [Paired tests](results/paired.csv)
 
 ## Datasets
 
@@ -64,13 +64,13 @@ Three-class accuracy (%) shown as mean ± sample SD over three seeds. Each seed 
 | Multimodal backbone | 75.26 ± 1.04 | 87.73 ± 0.87 | 80.52 ± 0.16 |
 | PrimeKG · fixed triggers | 79.14 ± 1.07 | 89.08 ± 0.40 | 80.52 ± 0.20 |
 | DemRKG · fixed triggers | 79.70 ± 0.69 | 88.82 ± 1.07 | 80.54 ± 0.16 |
-| Static refined graph | 79.40 ± 0.94 | 89.15 ± 0.39 | 80.46 ± 0.26 |
+| Static refined graph | 79.19 ± 0.72 | 89.08 ± 0.40 | 80.41 ± 0.09 |
 | GraphCare-BAT adapter (2024) | 78.58 ± 1.23 | 88.70 ± 0.98 | 80.40 ± 0.25 |
 | TabICLv2 pretrained (2026) | **83.13 ± 0.27** | 89.60 ± 0.30 | **82.81 ± 0.22** |
 | Context-only projection | *81.75 ± 0.46* | 89.60 ± 0.56 | *80.66 ± 0.24* |
-| Adaptive DemRKG | 81.60 ± 0.67 | 89.73 ± 0.19 | 80.55 ± 0.23 |
-| Full task neighborhood | *81.75 ± 1.07* | *90.18 ± 0.49* | 80.55 ± 0.18 |
-| **TRACE-KG** | 81.13 ± 0.85 | **90.31 ± 0.34** | 80.55 ± 0.36 |
+| Adaptive DemRKG | 81.19 ± 1.47 | *89.86 ± 0.30* | 80.59 ± 0.14 |
+| Full task neighborhood | 81.34 ± 0.09 | **90.05 ± 0.78** | 80.45 ± 0.37 |
+| **TRACE-KG** | 80.93 ± 0.84 | 89.60 ± 0.11 | 80.64 ± 0.25 |
 
 ![Three cohort radar plots comparing six metrics and classifier parameter counts](assets/comparison.png)
 
@@ -78,9 +78,9 @@ Three-class accuracy (%) shown as mean ± sample SD over three seeds. Each seed 
 
 ## Ablations
 
-Against a five-position projection of the same clinical query, the graph changed accuracy by **−0.61 / +0.71 / −0.11 pp**. The strongest evidence for refinement is better preservation of the neighborhood than equal-budget random selection. That advantage did not consistently translate to better classification.
+Against a five-position projection of the same clinical query, the graph changed accuracy by **−0.82 / 0.00 / −0.02 pp**. The strongest evidence for refinement is better preservation of the neighborhood than equal-budget random selection. That advantage did not consistently translate to better classification.
 
-[Seven comparisons](docs/ABLATIONS.md) cover fixed triggers, full neighborhoods, projection without a graph, random selection, shuffled sources, cross-cohort banks and the edge budget.
+[Controlled comparisons](docs/ABLATIONS.md) cover fixed triggers, full neighborhoods, projection without a graph, random selection, shuffled sources, cross-cohort banks and the edge budget.
 
 ## Quick start
 
@@ -92,7 +92,7 @@ Run from the repository root in a fresh Python environment.
 python scripts/verify_results.py
 ```
 
-The last line reads `PASS | Seed SDs, 24 paired contrasts, cohort totals and AIBL strata.`
+The last line reads `PASS | Local fits, paired contrasts, cohort totals and retrieval counts.`
 
 **2 · Run a synthetic experiment.** Install dependencies once, then run the tests and four small CPU models on fabricated records.
 

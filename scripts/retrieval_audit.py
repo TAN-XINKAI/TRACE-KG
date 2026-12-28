@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from tracekg.models.refine import grouped
 from tracekg.personal import compare
-from tracekg.train import fit, graph_for, COHORTS
+from tracekg.train import fit, graph_for, seed_graph, COHORTS
 
 SEEDS = (11, 23, 37)
 
@@ -17,7 +17,9 @@ def pair_counts(hits, picks, owners):
 
 
 def coverage(root, ds):
-    g = graph_for(root, ds, "T5")
+    raw = graph_for(root, ds, "T5")
+    banks = {s: seed_graph(raw, "T5", s) for s in (11, 23, 37)}
+    g = banks[11]
     owner = grouped(g, g["P5"])["member"].argmax(1)
     counts = np.zeros(3, dtype=int)
     all_hits, selected = [], set()
@@ -28,7 +30,7 @@ def coverage(root, ds):
         all_hits.append(hits)
         for seed in SEEDS:
             batches = []
-            fit(ds, "T5", g, data, seed, collect=batches)
+            fit(ds, "T5", banks[seed], data, seed, collect=batches)
             picks = np.vstack(batches)
             counts += pair_counts(hits, picks, owner)
             selected.update(owner[picks].ravel())
