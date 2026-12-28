@@ -15,7 +15,7 @@ TAN XIN KAI · [English](README.md) · [简体中文](README.zh-CN.md) · [Docum
 TRACE-KG studies both questions in three cohorts. It combines clinical history, cognitive and functional measurements, and MRI features to classify a single visit.
 
 1. **Task-oriented refinement (TOR)** builds a shared bank for each cohort. Full-graph vectors guide edge selection. A fresh DistMult fit on the retained edges supplies the frozen entity table for retrieval.
-2. **Adaptive contextual encoding (ACE)** turns observed fields into one query. It scores anchors and their relation groups, then passes five weighted vectors to the multimodal classifier.
+2. **Adaptive contextual encoding (ACE)** uses clinical statistics estimated within each training fold, patient measurements and missingness to query the external graph. The model scores entities and their relation groups, then passes five weighted vectors to the multimodal classifier.
 
 ![Offline selection, online retrieval and multimodal prediction](assets/architecture.png)
 
@@ -128,6 +128,12 @@ python -m tracekg.train AIBL --arms T5 --seeds 11 --folds 1 --out runs/check
 ## Reproducibility and limitations
 
 The public checks cover [aggregate results](docs/RESULTS.md) and synthetic runs. Full replay depends on controlled cohort data, aligned MRI features and the matching graph snapshot. Earlier holdouts were included in the five-fold rotations. This is an exploratory course project with no independent clinical validation. [Limitations](docs/LIMITATIONS.md) · [Change history](CHANGELOG.md)
+
+## Future work
+
+The context-only projection achieved accuracy close to that of the full model. For which patients does external knowledge add information beyond the clinical measurements?
+
+We plan to build a graph of statistical associations using only training records. For example, we could estimate the association between immediate and delayed recall and link both measures to the external memory impairment entity. Such associations do not establish causality. Keeping the clinical representation intact, we would compare aligned links with shuffled links and a context-only projection to identify complementary, redundant or conflicting evidence. We would test generalization to an unseen cohort before studying incremental graph updates.
 
 ## Citation
 

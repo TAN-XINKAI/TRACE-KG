@@ -18,6 +18,16 @@ Follow each provider's data use, attribution, access and publication terms. A gr
 
 ## 2 · Define one visit per subject
 
+**How the course snapshot was prepared**
+
+| Cohort | Check | Records retained |
+|---|---|---:|
+| ADNI | Course assignment 4 matched 837 candidate records against 3,146 scans. It prioritized the same sequence, then the same subject and day, then the same subject within 365 days. The window excluded 141 records and another 44 lacked an available match. Imaging and diagnosis can be months apart. | 652 |
+| AIBL | Four records had MRI feature vectors that also occurred in another record. Each group of equal vectors stays in one fold, with same-class swaps to preserve class counts. | 516 |
+| NACC | A code of 9 means unknown for specific history fields such as hypertension and atrial fibrillation. The field dictionary marks these entries as missing, distinct from an explicit negative response. | 3,701 |
+
+For AIBL and NACC the starting point is the aligned course snapshot. These counts cannot recover the original exclusion histories. The current experiment reuses the matched records and creates new five-fold splits.
+
 Keep the release ID, original participant-to-visit-to-scan mapping, exclusions, class mapping, units, form versions and row order in the approved private environment. Choose the eligible index visit and linked structural MRI using the release metadata. Resolve multiple scans, uncertain labels and repeated subjects **before** exporting. Do not use future observations or diagnosis codes as input features.
 
 The study starts from the cleaned Task 4 course export. The private upstream linkage decisions cannot all be reconstructed from public column names. For a fresh study, specify the scan window and tie-breaking rule before fitting, document deviations and report the resulting counts. Do not drop records just to match this table.
